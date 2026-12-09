@@ -54,7 +54,11 @@ export default function EscolaPage() {
             meta={`${fmt(weekStart)} – ${fmt(addDays(weekStart, 5))}`}
             action={
               <div style={{ display: "flex", gap: 8 }}>
-                {!slots.some((s) => s.date) && <IconButton icon={CalendarArrowDown} label="Importar o meu horário do 1.º semestre" onClick={() => setImporting(true)} />}
+                {!slots.some((s) => s.date) && (
+                  <Btn variant="primary" onClick={() => setImporting(true)}>
+                    <CalendarArrowDown className="size-4" strokeWidth={1.5} /> Importar o meu horário
+                  </Btn>
+                )}
                 <IconButton icon={ChevronLeft} label="Semana anterior" onClick={() => setWeekStart((w) => addDays(w, -7))} />
                 <Btn onClick={() => setWeekStart(startOfWeekKey(toDateKey(now)))}>Hoje</Btn>
                 <IconButton icon={ChevronRight} label="Semana seguinte" onClick={() => setWeekStart((w) => addDays(w, 7))} />
