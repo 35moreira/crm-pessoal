@@ -59,7 +59,7 @@ export function TaskForm({ task, preset, onDone }: { task?: Task; preset?: TaskD
           options={[
             { value: "pessoal", label: "Pessoal" },
             { value: "clientes", label: "Clientes" },
-            { value: "escola", label: "Escola" },
+            { value: "escola", label: "ISTEC" },
           ]}
         />
       </Field>

@@ -34,7 +34,7 @@ export default function EscolaPage() {
   return (
     <>
       <PageHead
-        title="Escola"
+        title="ISTEC"
         soft={current ? `agora ${nameOf(current.subjectId) ?? ""}` : next ? `a seguir ${nameOf(next.slot.subjectId) ?? ""}` : undefined}
         right={
           <>

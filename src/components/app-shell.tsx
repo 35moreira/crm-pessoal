@@ -10,7 +10,7 @@ import { HydrationGate } from "./hydration-gate";
 
 export const NAV = [
   { href: "/", label: "Início" },
-  { href: "/escola", label: "Escola" },
+  { href: "/escola", label: "ISTEC" },
   { href: "/financas", label: "Finanças" },
   { href: "/tarefas", label: "Tarefas" },
   { href: "/habitos", label: "Hábitos" },

@@ -13,7 +13,7 @@ const urbanist = Urbanist({
 
 export const metadata: Metadata = {
   title: "Mission Control",
-  description: "Escola, dinheiro, tarefas, hábitos, goals e notas num só sítio",
+  description: "ISTEC, dinheiro, tarefas, hábitos, goals e notas num só sítio",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -126,7 +126,7 @@ export default function Inicio() {
           ) : (
             <>
               <div className="subject">Sem aula</div>
-              <div className="where">{s.slots.length ? "Tempo livre agora" : "Adiciona o teu horário na Escola"}</div>
+              <div className="where">{s.slots.length ? "Tempo livre agora" : "Adiciona o teu horário no ISTEC"}</div>
             </>
           )}
           {next && (

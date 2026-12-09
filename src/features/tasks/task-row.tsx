@@ -11,7 +11,7 @@ import { actions, useApp } from "@/store";
 import { DueBadge } from "./due-badge";
 import { TaskDialog } from "./task-form";
 
-const AREA: Record<Task["area"], string> = { escola: "Escola", clientes: "Clientes", pessoal: "Pessoal" };
+const AREA: Record<Task["area"], string> = { escola: "ISTEC", clientes: "Clientes", pessoal: "Pessoal" };
 const KIND: Record<Task["kind"], string> = { tarefa: "", teste: "Teste · ", trabalho: "Trabalho · " };
 
 export function taskDot(t: Task, now: Date): DotTone {
