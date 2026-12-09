@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Plus, Search } from "lucide-react";
 import type { ReactNode } from "react";
+import { CommandPalette } from "./command-palette";
 import { HydrationGate } from "./hydration-gate";
 
 export const NAV = [
@@ -18,8 +19,8 @@ export const NAV = [
   { href: "/definicoes", label: "Definições" },
 ] as const;
 
-export function openPalette(mode: "search" | "create" = "search") {
-  window.dispatchEvent(new CustomEvent("mc:palette", { detail: { mode } }));
+export function openPalette() {
+  window.dispatchEvent(new Event("mc:palette"));
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -40,18 +41,21 @@ export function AppShell({ children }: { children: ReactNode }) {
           ))}
         </nav>
         <div className="actions">
-          <button type="button" className="btn btn-ghost" onClick={() => openPalette("search")}>
+          <button type="button" className="btn btn-ghost" onClick={() => openPalette()}>
             <Search className="size-4" strokeWidth={1.5} />
             Pesquisar<span className="kbd">⌘K</span>
           </button>
-          <button type="button" className="btn btn-primary" onClick={() => openPalette("create")}>
+          <button type="button" className="btn btn-primary" onClick={() => openPalette()}>
             <Plus className="size-4" strokeWidth={1.5} />
             Novo
           </button>
         </div>
       </header>
       <main>
-        <HydrationGate>{children}</HydrationGate>
+        <HydrationGate>
+          {children}
+          <CommandPalette />
+        </HydrationGate>
       </main>
     </div>
   );

@@ -46,8 +46,12 @@ export function Dot({ tone }: { tone: DotTone }) {
   return <span className={`dot ${tone}`} aria-hidden />;
 }
 
-export function GradientCard({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <section className={`agora ${className}`}>{children}</section>;
+export function GradientCard({ children, className = "", span = 4 }: { children: ReactNode; className?: string; span?: number }) {
+  return (
+    <section className={`agora ${className}`} style={{ gridColumn: `span ${span}` }}>
+      {children}
+    </section>
+  );
 }
 
 export function IconButton({

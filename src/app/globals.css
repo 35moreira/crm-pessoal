@@ -235,3 +235,4 @@ textarea.input{height:auto;padding:10px 12px;min-height:80px}
 .cal-item:hover{background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
 .note-card .bn-editor{background:transparent;font-family:var(--font-urbanist),system-ui,sans-serif;font-size:16px}
 .note-card .bn-container{--bn-font-family:var(--font-urbanist),system-ui,sans-serif}
+[cmdk-input]:focus-visible{outline:none}

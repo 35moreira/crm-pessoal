@@ -45,7 +45,7 @@ export default function TarefasPage() {
         soft={`${b.today.length + b.overdue.length} para hoje`}
         right={
           <>
-            {b.overdue.length > 0 && <StatusPill tone="late">{b.overdue.length} atrasadas</StatusPill>}
+            {b.overdue.length > 0 && <StatusPill tone="late">{b.overdue.length} {b.overdue.length === 1 ? "atrasada" : "atrasadas"}</StatusPill>}
             <Btn variant="primary" onClick={() => setCreating(true)}>
               <Plus className="size-4" strokeWidth={1.5} /> Nova tarefa
             </Btn>
