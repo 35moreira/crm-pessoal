@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Plus, Search } from "lucide-react";
-import { useEffect, type ReactNode } from "react";
+import { Menu, Plus, Search } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { CommandPalette } from "./command-palette";
 import { HydrationGate } from "./hydration-gate";
 
@@ -25,10 +26,7 @@ export function openPalette() {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const path = usePathname();
-  // no telemóvel a nav desliza: mantém a secção atual à vista
-  useEffect(() => {
-    document.querySelector(".tab[aria-current]")?.scrollIntoView({ inline: "nearest", block: "nearest" });
-  }, [path]);
+  const [menu, setMenu] = useState(false);
   const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
   return (
     <div className="shell">
@@ -53,6 +51,22 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Plus className="size-4" strokeWidth={1.5} />
             Novo
           </button>
+          {/* no telemóvel as secções vivem num menu, em vez de uma pílula cortada */}
+          <Sheet open={menu} onOpenChange={setMenu}>
+            <SheetTrigger render={<button type="button" className="icon-btn menu-btn" aria-label="Secções" />}>
+              <Menu className="size-4" strokeWidth={1.5} />
+            </SheetTrigger>
+            <SheetContent side="bottom" className="nav-sheet">
+              <SheetTitle className="nav-sheet-title">Ir para</SheetTitle>
+              <nav aria-label="Secções" className="nav-sheet-list">
+                {NAV.map((n) => (
+                  <Link key={n.href} href={n.href} className="nav-sheet-item" aria-current={isActive(n.href) ? "page" : undefined} onClick={() => setMenu(false)}>
+                    {n.label}
+                  </Link>
+                ))}
+              </nav>
+            </SheetContent>
+          </Sheet>
         </div>
       </header>
       <main>
