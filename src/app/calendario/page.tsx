@@ -23,6 +23,7 @@ function useData(): AppData {
     invoices: useApp((s) => s.invoices),
     events: useApp((s) => s.events),
     transactions: [],
+    links: [],
     habits: [],
     habitLogs: [],
     goals: [],

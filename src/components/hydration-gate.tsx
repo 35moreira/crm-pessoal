@@ -33,6 +33,17 @@ export function HydrationGate({ children }: { children: ReactNode }) {
     for (const n of s.notes) if (INVENTED.notes.includes(n.title)) s.removeNote(n.id);
     localStorage.setItem("mc:sem-exemplos", "1");
   }, [ready]);
+  // atalhos da OSSIS que já se conhecem; os outros sites de clientes juntas tu
+  useEffect(() => {
+    if (!ready || localStorage.getItem("mc:links-ossis")) return;
+    const s = appStore.getState();
+    if (!s.links.length) {
+      s.add("links", { title: "ossis.pt", url: "https://ossis.pt", group: "portefolio" });
+      s.add("links", { title: "Painel de leads", url: "http://localhost:3001", group: "dashboard" });
+      s.add("links", { title: "Natacha Costa", url: "https://www.natachacosta.pt", group: "clientes" });
+    }
+    localStorage.setItem("mc:links-ossis", "1");
+  }, [ready]);
   // horário importado antes das siglas: junta a sigla a cada UC
   useEffect(() => {
     if (!ready) return;

@@ -103,7 +103,16 @@ export interface NotePage extends Base {
   updatedAt: string;
 }
 
+export type LinkGroup = "portefolio" | "dashboard" | "clientes";
+
+export interface LinkItem extends Base {
+  title: string;
+  url: string;
+  group: LinkGroup;
+}
+
 export interface AppData {
+  links: LinkItem[];
   subjects: Subject[];
   classSlots: ClassSlot[];
   tasks: Task[];
@@ -124,6 +133,7 @@ export type NewItem<C extends Collection> = Omit<ItemOf<C>, "id" | "createdAt">;
 export const DEFAULT_CATEGORIES = ["Comida", "Transporte", "Escola", "Lazer", "Subscrições", "Outros"];
 
 export const DATA_KEYS: (keyof AppData)[] = [
+  "links",
   "subjects",
   "classSlots",
   "tasks",
@@ -138,6 +148,7 @@ export const DATA_KEYS: (keyof AppData)[] = [
 ];
 
 export const emptyData = (): AppData => ({
+  links: [],
   subjects: [],
   classSlots: [],
   tasks: [],

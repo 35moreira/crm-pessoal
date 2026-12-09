@@ -30,4 +30,9 @@ describe("backup", () => {
     delete missing.data.tasks;
     expect(() => parseBackup(JSON.stringify(missing))).toThrow("Ficheiro inválido");
   });
+  it("um backup de antes dos atalhos importa com a lista vazia", () => {
+    const old = JSON.parse(exportBackup(sample()));
+    delete old.data.links;
+    expect(parseBackup(JSON.stringify(old)).links).toEqual([]);
+  });
 });
