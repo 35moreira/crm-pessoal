@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>Início — antes (Linguagem visual original)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#FBFAF7;color:#222527;font-family:Urbanist,sans-serif;font-size:14px;width:1440px}
+  .muted{color:rgba(34,37,39,.45)}
+  header{display:flex;align-items:center;justify-content:space-between;padding:20px 32px}
+  .logo{font-size:16px;font-weight:500}
+  nav{display:flex;gap:4px}
+  nav a{padding:8px 16px;border-radius:999px;color:#222527;text-decoration:none;font-size:13px}
+  nav a.on{background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+  .right{display:flex;gap:8px;align-items:center}
+  .ib{width:32px;height:32px;border-radius:50%;border:1px solid rgba(34,37,39,.1);display:grid;place-items:center;background:transparent}
+  .black{background:#222527;color:#fff;border-radius:999px;padding:8px 16px;font-size:13px}
+  .title{padding:8px 32px 24px;display:flex;align-items:flex-end;justify-content:space-between}
+  h1{font-weight:300;font-size:40px}
+  .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:24px;padding:0 32px 32px}
+  .card{background:#fff;border:1px solid rgba(34,37,39,.06);border-radius:24px;padding:24px;box-shadow:0 4px 20px rgba(0,0,0,.03)}
+  .c4{grid-column:span 4}.c8{grid-column:span 8}.c6{grid-column:span 6}.c3{grid-column:span 3}.c7{grid-column:span 7}.c5{grid-column:span 5}
+  h2{font-size:16px;font-weight:500;margin-bottom:4px}
+  .sub{font-size:12px;color:rgba(34,37,39,.45);margin-bottom:16px}
+  .grad{background:linear-gradient(180deg,#D7E1FE 0%,#FFE171 60%,#FFC46B 100%);color:#fff;border:0}
+  .grad .sub{color:rgba(255,255,255,.8)}
+  .big{font-weight:300;font-size:48px;line-height:1}
+  .big span{color:rgba(34,37,39,.3)}
+  .grad .big span{color:rgba(255,255,255,.6)}
+  .row{display:flex;align-items:center;gap:10px;padding:10px 0;font-size:14px}
+  .dot{width:6px;height:6px;border-radius:50%;flex:none}
+  .y{background:#FFE171}.r{background:#FF7162}.b{background:#D7E1FE}.m{background:rgba(34,37,39,.2)}
+  .grow{flex:1}
+  .pill{border-radius:999px;padding:4px 12px;font-size:12px}
+  .p-done{background:#FFE171}.p-late{background:#FF7162;color:#fff}.p-neu{border:1px solid rgba(34,37,39,.15)}
+  .stats{display:flex;gap:40px;margin-top:8px}
+  .lbl{font-size:12px;color:rgba(34,37,39,.45);margin-top:8px}
+  .bar{height:6px;border-radius:999px;background:#F1EFEA;margin-top:8px}
+  .bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#FFC46B,#FFE171)}
+  .chk{width:18px;height:18px;border-radius:6px;border:1px solid rgba(34,37,39,.2);flex:none}
+  .chk.on{background:#FFE171;border-color:#FFE171}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Mission Control</div>
+  <nav>
+    <a class="on" href="#">Início</a><a href="#">Escola</a><a href="#">Finanças</a><a href="#">Tarefas</a><a href="#">Hábitos</a><a href="#">Goals</a><a href="#">Calendário</a><a href="#">Notas</a><a href="#">Definições</a>
+  </nav>
+  <div class="right"><span class="ib">+</span><span class="black">Pesquisar ⌘K</span></div>
+</header>
+<div class="title"><h1>Início</h1><span class="muted">Quarta, 9 de dezembro · 10:20</span></div>
+
+<main class="grid">
+  <section class="card grad c4">
+    <h2>Agora</h2><div class="sub">Aula atual</div>
+    <div class="big">Matemática A</div>
+    <p style="margin-top:12px">10:05 – 11:35 · Sala 2.14 · Prof.ª Helena Costa</p>
+    <p style="margin-top:40px;font-size:12px;opacity:.8">A seguir</p>
+    <p style="font-size:16px">Português · 11:50 – 13:20 · Sala 1.08</p>
+  </section>
+
+  <section class="card c4">
+    <h2>Lembretes</h2><div class="sub">Hoje</div>
+    <div class="row"><span class="dot r"></span><span class="grow">Enviar orçamento ao Rui</span><span class="pill p-late">Atrasado 20 min</span></div>
+    <div class="row"><span class="dot y"></span><span class="grow">Responder à Marta (logótipo)</span><span class="muted">faltam 40 min</span></div>
+    <div class="row"><span class="dot b"></span><span class="grow">Pagar quota do ginásio</span><span class="muted">faltam 7 h 40 min</span></div>
+    <div class="row"><span class="dot m"></span><span class="grow">Ligar à avó</span><span class="pill p-done">Feito</span></div>
+  </section>
+
+  <section class="card c4">
+    <h2>Próximos prazos</h2><div class="sub">Testes, trabalhos e faturas</div>
+    <div class="row"><span class="dot r"></span><span class="grow">Teste de Física e Química</span><span class="muted">2 dias</span></div>
+    <div class="row"><span class="dot b"></span><span class="grow">Trabalho de História</span><span class="muted">5 dias</span></div>
+    <div class="row"><span class="dot y"></span><span class="grow">Fatura #014 · Padaria Lima</span><span class="muted">6 dias</span></div>
+    <div class="row"><span class="dot b"></span><span class="grow">Teste de Matemática A</span><span class="muted">9 dias</span></div>
+  </section>
+
+  <section class="card c8">
+    <h2>Este mês</h2><div class="sub">Dezembro</div>
+    <div class="stats">
+      <div><div class="big">1 240<span>,00 €</span></div><div class="lbl">Rendimentos</div></div>
+      <div><div class="big">386<span>,40 €</span></div><div class="lbl">Gastos</div></div>
+      <div><div class="big">650<span>,00 €</span></div><div class="lbl">Faturas pendentes (2)</div></div>
+    </div>
+  </section>
+
+  <section class="card c4">
+    <h2>Hábitos de hoje</h2><div class="sub">2 de 4</div>
+    <div class="row"><span class="chk on"></span><span class="grow">Ler 20 min</span><span class="muted">12 dias</span></div>
+    <div class="row"><span class="chk on"></span><span class="grow">Beber 2 L de água</span><span class="muted">5 dias</span></div>
+    <div class="row"><span class="chk"></span><span class="grow">Ginásio</span><span class="muted">3 dias</span></div>
+    <div class="row"><span class="chk"></span><span class="grow">Estudar 1 h</span><span class="muted">8 dias</span></div>
+  </section>
+
+  <section class="card c7">
+    <h2>Tarefas de hoje</h2><div class="sub">4 tarefas</div>
+    <div class="row"><span class="dot b"></span><span class="grow">Resolver a ficha 7 de Matemática</span><span class="pill p-neu">Escola</span></div>
+    <div class="row"><span class="dot b"></span><span class="grow">Rever o capítulo 4 de Física e Química</span><span class="pill p-neu">Escola</span></div>
+    <div class="row"><span class="dot r"></span><span class="grow">Exportar o logótipo em SVG para a Marta</span><span class="pill p-late">Atrasada</span></div>
+    <div class="row"><span class="dot y"></span><span class="grow">Comprar a prenda da Inês</span><span class="pill p-done">Feito</span></div>
+  </section>
+
+  <section class="card c5">
+    <h2>Goals</h2><div class="sub">Mês e ano</div>
+    <div style="margin-bottom:16px"><div class="row" style="padding:0"><span class="grow">Terminar o site da Padaria Lima</span><span>3<span class="muted">/5</span></span></div><div class="bar"><i style="width:60%"></i></div></div>
+    <div style="margin-bottom:16px"><div class="row" style="padding:0"><span class="grow">Média ≥ 16 a Física e Química</span><span>1<span class="muted">/2</span></span></div><div class="bar"><i style="width:50%"></i></div></div>
+    <div style="margin-bottom:16px"><div class="row" style="padding:0"><span class="grow">Ler 12 livros (ano)</span><span>9<span class="muted">/12</span></span></div><div class="bar"><i style="width:75%"></i></div></div>
+    <div><div class="row" style="padding:0"><span class="grow">Juntar 3 000 € (ano)</span><span>8<span class="muted">/12</span></span></div><div class="bar"><i style="width:67%"></i></div></div>
+  </section>
+</main>
+</body>
+</html>

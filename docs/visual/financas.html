@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>Finanças — Linguagem visual refinada</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* Mission Control — sistema visual refinado (Lendora, afinado) */
+:root{
+  /* Neutros quentes, de um só tom */
+  --bg:#FBFAF7; --surface:#FFFFFF; --raised:#F5F3EE; --track:#EFECE5;
+  --line:rgba(34,37,39,.07); --line-strong:rgba(34,37,39,.14);
+  --ink:#222527; --ink-2:#5D6063; --ink-3:#76797C; --ink-faint:#939597;
+  /* Cores da marca */
+  --yellow:#FFE171; --yellow-soft:#FFF5CC; --red:#FF7162; --red-soft:#FFE8E4; --red-ink:#C2402F;
+  --blue:#D7E1FE; --blue-soft:#EEF2FE; --orange:#FFC46B;
+  /* Raios */
+  --r-card:24px; --r-inner:16px; --r-row:12px; --r-control:10px; --r-full:999px;
+  /* Sombras neutras */
+  --shadow-card:0 1px 2px rgba(34,37,39,.04),0 12px 32px -16px rgba(34,37,39,.10);
+  --shadow-float:0 1px 2px rgba(34,37,39,.06),0 6px 16px -6px rgba(34,37,39,.14);
+  /* Movimento */
+  --ease:cubic-bezier(.22,1,.36,1); --t-fast:160ms; --t-enter:420ms;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body{background:var(--bg);color:var(--ink);font-family:Urbanist,system-ui,sans-serif;font-size:14px;line-height:20px;font-weight:400;min-width:1440px;font-variant-numeric:tabular-nums}
+::selection{background:var(--yellow);color:var(--ink)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+svg.i{width:16px;height:16px;stroke:currentColor;stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* Barra de topo */
+.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:72px;padding:0 32px}
+.brand{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:500;letter-spacing:-.005em}
+.brand .mark{width:10px;height:10px;border-radius:50%;background:var(--ink);box-shadow:4px -4px 0 -1px var(--yellow)}
+.tabs{display:flex;gap:2px;padding:4px;background:var(--track);border-radius:var(--r-full)}
+.tab{height:32px;padding:0 14px;border-radius:var(--r-full);display:flex;align-items:center;color:var(--ink-2);transition:background-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease)}
+.tab:hover{color:var(--ink);background:rgba(255,255,255,.55)}
+.tab[aria-current]{background:var(--surface);color:var(--ink);font-weight:500;box-shadow:var(--shadow-float)}
+.actions{display:flex;justify-content:flex-end;align-items:center;gap:8px}
+.btn{height:36px;padding:0 16px;border-radius:var(--r-full);display:inline-flex;align-items:center;gap:8px;font-weight:500;transition:background-color var(--t-fast) var(--ease),transform var(--t-fast) var(--ease),box-shadow var(--t-fast) var(--ease)}
+.btn:active{transform:scale(.97)}
+.btn-ghost{background:var(--surface);box-shadow:inset 0 0 0 1px var(--line-strong);color:var(--ink-2);font-weight:400}
+.btn-ghost:hover{color:var(--ink);box-shadow:inset 0 0 0 1px rgba(34,37,39,.24)}
+.btn-primary{background:var(--ink);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+.btn-primary:hover{background:#34383B}
+.kbd{font-size:12px;line-height:16px;padding:0 6px;border-radius:6px;background:var(--raised);box-shadow:inset 0 -1px 0 var(--line-strong);color:var(--ink-3)}
+.icon-btn{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:var(--ink-3);box-shadow:inset 0 0 0 1px var(--line-strong);transition:color var(--t-fast) var(--ease),background-color var(--t-fast) var(--ease)}
+.icon-btn:hover{color:var(--ink);background:var(--raised)}
+
+/* Cabeçalho da página */
+.head{display:flex;align-items:flex-end;justify-content:space-between;padding:24px 32px 32px}
+h1{font-size:40px;line-height:44px;font-weight:300;letter-spacing:-.02em}
+h1 .soft{color:var(--ink-faint)}
+.status-row{display:flex;gap:8px;align-items:center}
+
+/* Pílulas de estado */
+.pill{height:24px;padding:0 10px;border-radius:var(--r-full);display:inline-flex;align-items:center;gap:6px;font-size:12px;line-height:16px;font-weight:500;letter-spacing:.01em;white-space:nowrap}
+.pill-done{background:var(--yellow);color:var(--ink)}
+.pill-late{background:var(--red);color:var(--ink)}
+.pill-neutral{box-shadow:inset 0 0 0 1px var(--line-strong);color:var(--ink-2);font-weight:400}
+.pill-info{background:var(--blue);color:var(--ink)}
+
+/* Ponto (assinatura) */
+.dot{width:6px;height:6px;border-radius:50%;flex:none}
+.dot.yellow{background:#FFD84D}.dot.red{background:var(--red)}.dot.blue{background:#AFC2FB}.dot.muted{background:rgba(34,37,39,.22)}
+
+/* Grelha e cartões */
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;padding:0 32px 48px}
+.card{background:var(--surface);border-radius:var(--r-card);padding:24px;box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line);display:flex;flex-direction:column;animation:rise var(--t-enter) var(--ease) both}
+.c3{grid-column:span 3}.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:span 12}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;min-height:32px}
+.card-head h2{font-size:16px;line-height:22px;font-weight:500}
+.card-head .meta{color:var(--ink-3);font-size:13px;margin-left:8px;font-weight:400}
+.card-head .left{display:flex;align-items:baseline}
+
+/* Listas */
+.list{display:flex;flex-direction:column;margin:0 -12px}
+.item{display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 12px;border-radius:var(--r-row);transition:background-color var(--t-fast) var(--ease)}
+.item:hover{background:var(--raised)}
+.item .txt{flex:1;min-width:0;display:flex;flex-direction:column}
+.item .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .s{font-size:12px;line-height:16px;color:var(--ink-3);letter-spacing:.01em}
+.item .end{color:var(--ink-3);font-size:13px;white-space:nowrap}
+.item .end.now{color:var(--ink);font-weight:500}
+.item.done .t{color:var(--ink-3)}
+
+/* Números grandes em dois tons */
+.num{font-weight:300;letter-spacing:-.03em;line-height:1;white-space:nowrap}
+.num .lo{color:var(--ink-faint)}
+.num-xl{font-size:56px}.num-l{font-size:44px}.num-m{font-size:32px;letter-spacing:-.02em}
+.label{font-size:13px;color:var(--ink-3);margin-top:10px}
+.delta{font-size:12px;line-height:16px;color:var(--ink-3);margin-top:4px;letter-spacing:.01em}
+
+/* Barras de progresso */
+.bar{height:6px;border-radius:var(--r-full);background:var(--track);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--orange),var(--yellow))}
+
+/* Caixa de marcar */
+.check{width:20px;height:20px;border-radius:7px;box-shadow:inset 0 0 0 1.5px var(--line-strong);display:grid;place-items:center;flex:none;transition:background-color var(--t-fast) var(--ease),box-shadow var(--t-fast) var(--ease),transform var(--t-fast) var(--ease)}
+.check:hover{box-shadow:inset 0 0 0 1.5px rgba(34,37,39,.32)}
+.check:active{transform:scale(.9)}
+.check svg{width:12px;height:12px;stroke:var(--ink);stroke-width:2;fill:none;opacity:0}
+.check[aria-checked=true]{background:var(--yellow);box-shadow:none}
+.check[aria-checked=true] svg{opacity:1}
+
+/* Separadores pequenos dentro de um cartão */
+.seg{display:flex;gap:2px;padding:3px;background:var(--track);border-radius:var(--r-full)}
+.seg button{height:26px;padding:0 12px;border-radius:var(--r-full);font-size:13px;color:var(--ink-2)}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);font-weight:500;box-shadow:0 1px 2px rgba(34,37,39,.08)}
+
+/* Estado vazio */
+.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding:24px;border-radius:var(--r-inner);background:var(--raised);color:var(--ink-3)}
+.empty strong{color:var(--ink);font-weight:500}
+
+/* Movimento: uma entrada, curta, com escalonamento */
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.grid>.card:nth-child(1){animation-delay:0ms}
+.grid>.card:nth-child(2){animation-delay:40ms}
+.grid>.card:nth-child(3){animation-delay:80ms}
+.grid>.card:nth-child(4){animation-delay:120ms}
+.grid>.card:nth-child(5){animation-delay:160ms}
+.grid>.card:nth-child(n+6){animation-delay:200ms}
+@media (prefers-reduced-motion:reduce){
+  .card{animation:fade 200ms linear both}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .btn:active,.check:active{transform:none}
+}
+
+.chart{width:100%;height:auto;display:block;margin-top:4px}
+.chart .grid-l{stroke:rgba(34,37,39,.08);stroke-dasharray:3 5}
+.chart .ax{font:12px Urbanist,sans-serif;fill:var(--ink-3)}
+.chart .now-label{font:500 12px Urbanist,sans-serif;fill:#fff}
+.cats .item{min-height:52px;flex-wrap:wrap;row-gap:8px}
+.cats .bar{flex-basis:100%;height:4px;margin-left:18px}
+.cats .bar i{background:var(--ink)}
+.cats .item:first-child .bar i{background:linear-gradient(90deg,var(--orange),var(--yellow))}
+.amount{min-width:96px;text-align:right;white-space:nowrap}
+.amount.in{color:var(--ink);font-weight:500}
+.table-head{display:flex;gap:12px;padding:0 12px 8px;font-size:12px;line-height:16px;color:var(--ink-3);letter-spacing:.01em;box-shadow:inset 0 -1px 0 var(--line);margin:0 -12px 4px}
+.cat{width:120px;color:var(--ink-2);font-size:13px}
+.date{width:56px;color:var(--ink-3);font-size:13px}
+.slot{width:108px;display:flex;justify-content:flex-end}
+.mini{height:28px;padding:0 12px;font-size:13px;font-weight:500;border-radius:var(--r-full);box-shadow:inset 0 0 0 1px var(--line-strong);transition:background-color var(--t-fast) var(--ease)}
+.mini:hover{background:var(--raised)}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#"><span class="mark" aria-hidden="true"></span>Mission Control</a>
+  <nav class="tabs" aria-label="Secções">
+    <a class="tab" href="#">Início</a><a class="tab" href="#">Escola</a><a class="tab" aria-current="page" href="#">Finanças</a><a class="tab" href="#">Tarefas</a><a class="tab" href="#">Hábitos</a><a class="tab" href="#">Goals</a><a class="tab" href="#">Calendário</a><a class="tab" href="#">Notas</a><a class="tab" href="#">Definições</a>
+  </nav>
+  <div class="actions">
+    <button class="btn btn-ghost"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Pesquisar<span class="kbd">⌘K</span></button>
+    <button class="btn btn-primary"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>Novo</button>
+  </div>
+</header>
+
+<div class="head">
+  <h1>Finanças <span class="soft">dezembro 2026</span></h1>
+  <div class="status-row">
+    <button class="icon-btn" aria-label="Mês anterior"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+    <button class="icon-btn" aria-label="Mês seguinte" disabled style="opacity:.4;cursor:default"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+  </div>
+</div>
+
+<main class="grid">
+  <section class="card c3"><div class="num num-l">1 240<span class="lo">,00 €</span></div><div class="label">Rendimentos</div><div class="delta">+180,00 € face a novembro</div></section>
+  <section class="card c3"><div class="num num-l">386<span class="lo">,40 €</span></div><div class="label">Gastos</div><div class="delta">−42,10 € face a novembro</div></section>
+  <section class="card c3"><div class="num num-l">853<span class="lo">,60 €</span></div><div class="label">Saldo do mês</div><div class="delta">+222,10 € face a novembro</div></section>
+  <section class="card c3"><div class="num num-l">650<span class="lo">,00 €</span></div><div class="label">Faturas por receber</div><div class="delta" style="color:var(--red-ink)">2 faturas · 1 atrasada</div></section>
+
+  <section class="card c8">
+    <div class="card-head">
+      <div class="left"><h2>Saldo por mês</h2><span class="meta">julho a dezembro</span></div>
+      <div class="seg" role="group" aria-label="Período"><button aria-pressed="true">6 meses</button><button aria-pressed="false">Ano</button></div>
+    </div>
+    <svg class="chart" viewBox="0 0 784 280" role="img" aria-label="Saldo mensal de julho a dezembro, de 412 € a 853,60 €">
+      <defs>
+        <linearGradient id="ln" x1="0" x2="1"><stop offset="0" stop-color="#FF7162"/><stop offset=".55" stop-color="#FFC46B"/><stop offset="1" stop-color="#FFD84D"/></linearGradient>
+        <linearGradient id="ar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE171" stop-opacity=".35"/><stop offset="1" stop-color="#FFE171" stop-opacity="0"/></linearGradient>
+      </defs>
+      <g>
+        <line class="grid-l" x1="48" x2="776" y1="36" y2="36"/><line class="grid-l" x1="48" x2="776" y1="86" y2="86"/><line class="grid-l" x1="48" x2="776" y1="136" y2="136"/><line class="grid-l" x1="48" x2="776" y1="186" y2="186"/><line x1="48" x2="776" y1="236" y2="236" stroke="rgba(34,37,39,.12)"/>
+        <text class="ax" x="0" y="40">1 000</text><text class="ax" x="8" y="90">750</text><text class="ax" x="8" y="140">500</text><text class="ax" x="8" y="190">250</text><text class="ax" x="24" y="240">0</text>
+      </g>
+      <path d="M88,153.6 C152,153.6 152,160 216,160 C280,160 280,105 344,105 C408,105 408,92 472,92 C536,92 536,109.7 600,109.7 C664,109.7 664,65.3 728,65.3 L728,236 L88,236 Z" fill="url(#ar)"/>
+      <path d="M88,153.6 C152,153.6 152,160 216,160 C280,160 280,105 344,105 C408,105 408,92 472,92 C536,92 536,109.7 600,109.7 C664,109.7 664,65.3 728,65.3" fill="none" stroke="url(#ln)" stroke-width="2.5" stroke-linecap="round"/>
+      <g fill="#fff" stroke="#FFC46B" stroke-width="2">
+        <circle cx="88" cy="153.6" r="4" stroke="#FF8A62"/><circle cx="216" cy="160" r="4" stroke="#FF9A64"/><circle cx="344" cy="105" r="4" stroke="#FFAE67"/><circle cx="472" cy="92" r="4"/><circle cx="600" cy="109.7" r="4" stroke="#FFCC5E"/>
+      </g>
+      <line x1="728" x2="728" y1="65.3" y2="236" stroke="rgba(34,37,39,.16)" stroke-dasharray="3 4"/>
+      <circle cx="728" cy="65.3" r="6" fill="#222527" stroke="#fff" stroke-width="3"/>
+      <rect x="676" y="22" width="104" height="26" rx="13" fill="#222527"/>
+      <text class="now-label" x="728" y="39" text-anchor="middle">853,60 €</text>
+      <g class="ax" text-anchor="middle"><text x="88" y="264">jul</text><text x="216" y="264">ago</text><text x="344" y="264">set</text><text x="472" y="264">out</text><text x="600" y="264">nov</text><text x="728" y="264" style="fill:var(--ink);font-weight:500">dez</text></g>
+    </svg>
+  </section>
+
+  <section class="card c4">
+    <div class="card-head"><div class="left"><h2>Gastos por categoria</h2><span class="meta">386,40 €</span></div></div>
+    <div class="list cats">
+      <div class="item"><span class="dot red"></span><span class="t" style="flex:1">Alimentação</span><span class="amount">142,30 €</span><div class="bar"><i style="width:100%"></i></div></div>
+      <div class="item"><span class="dot muted"></span><span class="t" style="flex:1">Transportes</span><span class="amount">68,00 €</span><div class="bar"><i style="width:48%"></i></div></div>
+      <div class="item"><span class="dot muted"></span><span class="t" style="flex:1">Escola</span><span class="amount">54,90 €</span><div class="bar"><i style="width:39%"></i></div></div>
+      <div class="item"><span class="dot muted"></span><span class="t" style="flex:1">Lazer</span><span class="amount">48,20 €</span><div class="bar"><i style="width:34%"></i></div></div>
+      <div class="item"><span class="dot muted"></span><span class="t" style="flex:1">Subscrições</span><span class="amount">39,99 €</span><div class="bar"><i style="width:28%"></i></div></div>
+      <div class="item"><span class="dot muted"></span><span class="t" style="flex:1">Outros</span><span class="amount">33,01 €</span><div class="bar"><i style="width:23%"></i></div></div>
+    </div>
+  </section>
+
+  <section class="card c7">
+    <div class="card-head">
+      <div class="left"><h2>Transações</h2><span class="meta">14 este mês</span></div>
+      <div class="seg" role="group" aria-label="Filtro"><button aria-pressed="true">Todas</button><button aria-pressed="false">Gastos</button><button aria-pressed="false">Rendimentos</button></div>
+    </div>
+    <div class="table-head"><span class="date">Data</span><span style="flex:1;padding-left:18px">Descrição</span><span class="cat">Categoria</span><span class="amount">Valor</span></div>
+    <div class="list">
+      <div class="item"><span class="date">9 dez</span><span class="dot red"></span><span class="t" style="flex:1">Almoço na cantina e lanche</span><span class="cat">Alimentação</span><span class="amount">−8,40 €</span></div>
+      <div class="item"><span class="date">8 dez</span><span class="dot yellow"></span><span class="t" style="flex:1">Fatura 010 · Café Bica</span><span class="cat">Clientes</span><span class="amount in">+520,00 €</span></div>
+      <div class="item"><span class="date">8 dez</span><span class="dot red"></span><span class="t" style="flex:1">Passe mensal</span><span class="cat">Transportes</span><span class="amount">−40,00 €</span></div>
+      <div class="item"><span class="date">7 dez</span><span class="dot red"></span><span class="t" style="flex:1">Livro de Física e Química</span><span class="cat">Escola</span><span class="amount">−24,90 €</span></div>
+      <div class="item"><span class="date">6 dez</span><span class="dot red"></span><span class="t" style="flex:1">Spotify e iCloud</span><span class="cat">Subscrições</span><span class="amount">−13,98 €</span></div>
+      <div class="item"><span class="date">5 dez</span><span class="dot yellow"></span><span class="t" style="flex:1">Fatura 011 · Marta Reis</span><span class="cat">Clientes</span><span class="amount in">+120,00 €</span></div>
+    </div>
+  </section>
+
+  <section class="card c5">
+    <div class="card-head">
+      <div class="left"><h2>Faturas</h2><span class="meta">2 por receber</span></div>
+      <a class="icon-btn" href="#" aria-label="Nova fatura"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></a>
+    </div>
+    <div class="list">
+      <div class="item"><span class="dot red"></span><div class="txt"><span class="t">013 · Studio Norte</span><span class="s">Identidade visual · venceu a 5 dez</span></div><span class="amount">370,00 €</span><span class="slot"><span class="pill pill-late">Atrasada</span></span></div>
+      <div class="item"><span class="dot blue"></span><div class="txt"><span class="t">014 · Padaria Lima</span><span class="s">Site, 1.ª parte · até 15 dez</span></div><span class="amount">280,00 €</span><span class="slot"><button class="mini">Marcar paga</button></span></div>
+      <div class="item done"><span class="dot yellow"></span><div class="txt"><span class="t">010 · Café Bica</span><span class="s">Menu e cartazes · paga a 8 dez</span></div><span class="amount">520,00 €</span><span class="slot"><span class="pill pill-done">Paga</span></span></div>
+      <div class="item done"><span class="dot yellow"></span><div class="txt"><span class="t">011 · Marta Reis</span><span class="s">Logótipo, esboços · paga a 5 dez</span></div><span class="amount">120,00 €</span><span class="slot"><span class="pill pill-done">Paga</span></span></div>
+    </div>
+  </section>
+
+</main>
+</body>
+</html>
