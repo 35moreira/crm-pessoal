@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, type ReactNode } from "react";
+import { INVENTED } from "@/lib/sample-data";
 import { isOldSample, myEvents, mySchedule, shortFor } from "@/lib/my-schedule";
 import { appStore, useApp } from "@/store";
 
@@ -18,6 +19,15 @@ export function HydrationGate({ children }: { children: ReactNode }) {
     const old = new Set(s.subjects.map((x) => x.id));
     for (const t of s.tasks) if (t.subjectId && old.has(t.subjectId)) s.remove("tasks", t.id);
     s.importSchedule(mySchedule());
+  }, [ready]);
+  // tira uma vez o que o exemplo antigo inventou para o calendário (tarefas, eventos, faturas)
+  useEffect(() => {
+    if (!ready || localStorage.getItem("mc:sem-inventados")) return;
+    const s = appStore.getState();
+    for (const t of s.tasks) if (INVENTED.tasks.includes(t.title)) s.remove("tasks", t.id);
+    for (const e of s.events) if (INVENTED.events.includes(e.title)) s.remove("events", e.id);
+    for (const i of s.invoices) if (INVENTED.invoices.includes(i.description)) s.removeInvoice(i.id);
+    localStorage.setItem("mc:sem-inventados", "1");
   }, [ready]);
   // horário importado antes das siglas: junta a sigla a cada UC
   useEffect(() => {
