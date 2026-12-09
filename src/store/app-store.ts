@@ -1,7 +1,8 @@
 import { createStore } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
+import { incomeForInvoice } from "@/lib/finance";
 import { newId } from "@/lib/ids";
-import { DATA_KEYS, emptyData, type AppData, type Collection, type ID, type ItemOf, type NewItem } from "@/lib/types";
+import { DATA_KEYS, emptyData, type AppData, type Collection, type DateKey, type ID, type ItemOf, type NewItem } from "@/lib/types";
 import { idbStorage } from "./storage";
 
 export const STORE_KEY = "crm-idea";
@@ -17,6 +18,8 @@ export interface Actions {
 
 export interface DomainActions {
   toggleTask(id: ID): void;
+  setInvoicePaid(id: ID, paid: boolean, today: DateKey): void;
+  removeInvoice(id: ID): void;
 }
 
 export type AppState = AppData & { hasHydrated: boolean } & Actions & DomainActions;
@@ -55,6 +58,24 @@ function baseActions(set: Set): Actions {
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 function domainActions(set: Set, get: Get): DomainActions {
   return {
+    setInvoicePaid(id, paid, today) {
+      set((s) => {
+        const inv = s.invoices.find((i) => i.id === id);
+        if (!inv) return {};
+        const others = s.transactions.filter((t) => t.invoiceId !== id);
+        const linked = s.transactions.filter((t) => t.invoiceId === id);
+        const invoices = s.invoices.map((i) =>
+          i.id === id ? { ...i, status: paid ? ("paga" as const) : ("pendente" as const), paidAt: paid ? (i.paidAt ?? today) : undefined } : i,
+        );
+        if (!paid) return { invoices, transactions: others };
+        if (linked.length) return { invoices };
+        const tx = { ...incomeForInvoice(inv, today), id: newId(), createdAt: new Date().toISOString() };
+        return { invoices, transactions: [...s.transactions, tx] };
+      });
+    },
+    removeInvoice(id) {
+      set((s) => ({ invoices: s.invoices.filter((i) => i.id !== id), transactions: s.transactions.filter((t) => t.invoiceId !== id) }));
+    },
     toggleTask(id) {
       set((s) => ({
         tasks: s.tasks.map((t) =>
