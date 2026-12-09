@@ -121,3 +121,11 @@ export function mySchedule(): { subjects: Subject[]; slots: ClassSlot[]; exams: 
   }));
   return { subjects, slots, exams };
 }
+
+const OLD_SAMPLE = ["Física e Química", "História", "Inglês", "Matemática A", "Português"];
+
+/** As disciplinas inventadas do exemplo antigo, e só essas. */
+export function isOldSample(subjects: Subject[]): boolean {
+  const names = subjects.map((s) => s.name).sort();
+  return names.length === OLD_SAMPLE.length && names.every((n, i) => n === OLD_SAMPLE[i]);
+}

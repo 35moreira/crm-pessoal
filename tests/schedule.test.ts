@@ -48,3 +48,14 @@ describe("o meu horário", () => {
     expect(exams.every((e) => e.kind === "teste" && e.due!.startsWith("2027-03"))).toBe(true);
   });
 });
+
+describe("trocar as disciplinas do exemplo antigo", () => {
+  it("só troca quando são exatamente as 5 inventadas", async () => {
+    const { isOldSample } = await import("@/lib/my-schedule");
+    const sub = (name: string) => ({ id: name, createdAt: "", name, color: "#fff" });
+    const old = ["Matemática A", "Português", "Física e Química", "História", "Inglês"].map(sub);
+    expect(isOldSample(old)).toBe(true);
+    expect(isOldSample([...old, sub("Outra")])).toBe(false);
+    expect(isOldSample(mySchedule().subjects)).toBe(false);
+  });
+});
