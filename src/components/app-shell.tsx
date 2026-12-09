@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Plus, Search } from "lucide-react";
 import type { ReactNode } from "react";
+import { HydrationGate } from "./hydration-gate";
 
 export const NAV = [
   { href: "/", label: "Início" },
@@ -49,7 +50,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           </button>
         </div>
       </header>
-      <main>{children}</main>
+      <main>
+        <HydrationGate>{children}</HydrationGate>
+      </main>
     </div>
   );
 }

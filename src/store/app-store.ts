@@ -1,0 +1,83 @@
+import { createStore } from "zustand";
+import { createJSONStorage, persist } from "zustand/middleware";
+import { newId } from "@/lib/ids";
+import { DATA_KEYS, emptyData, type AppData, type Collection, type ID, type ItemOf, type NewItem } from "@/lib/types";
+import { idbStorage } from "./storage";
+
+export const STORE_KEY = "crm-idea";
+
+export interface Actions {
+  add<C extends Collection>(c: C, item: NewItem<C>): ID;
+  update<C extends Collection>(c: C, id: ID, patch: Partial<ItemOf<C>>): void;
+  remove(c: Collection, id: ID): void;
+  replaceAll(data: AppData): void;
+  resetAll(): void;
+  setCategories(categories: string[]): void;
+}
+
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type
+export interface DomainActions {}
+
+export type AppState = AppData & { hasHydrated: boolean } & Actions & DomainActions;
+
+type Set = (fn: (s: AppState) => Partial<AppState>) => void;
+type Get = () => AppState;
+
+/** Ações de domínio das tarefas seguintes acrescentam-se aqui. */
+function baseActions(set: Set): Actions {
+  return {
+    add(c, item) {
+      const id = newId();
+      const full = { ...item, id, createdAt: new Date().toISOString() };
+      set((s) => ({ [c]: [...(s[c] as unknown[]), full] }) as Partial<AppState>);
+      return id;
+    },
+    update(c, id, patch) {
+      set((s) => ({ [c]: (s[c] as { id: ID }[]).map((x) => (x.id === id ? { ...x, ...patch } : x)) }) as Partial<AppState>);
+    },
+    remove(c, id) {
+      set((s) => ({ [c]: (s[c] as { id: ID }[]).filter((x) => x.id !== id) }) as Partial<AppState>);
+    },
+    replaceAll(data) {
+      set(() => ({ ...data }));
+    },
+    resetAll() {
+      set(() => emptyData());
+    },
+    setCategories(categories) {
+      set(() => ({ categories }));
+    },
+  };
+}
+
+/** Ações de domínio, acrescentadas por cada área. */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+function domainActions(set: Set, get: Get): DomainActions {
+  return {};
+}
+
+export function createAppStore() {
+  const store = createStore<AppState>()(
+    persist(
+      (set, get) => {
+        const s = set as unknown as Set;
+        return {
+          ...emptyData(),
+          hasHydrated: false,
+          ...baseActions(s),
+          ...domainActions(s, get),
+        };
+      },
+      {
+        name: STORE_KEY,
+        storage: createJSONStorage(() => idbStorage),
+        skipHydration: true,
+        partialize: (s) => Object.fromEntries(DATA_KEYS.map((k) => [k, s[k]])) as unknown as AppData,
+        onRehydrateStorage: () => () => {
+          queueMicrotask(() => store.setState({ hasHydrated: true }));
+        },
+      },
+    ),
+  );
+  return store;
+}
