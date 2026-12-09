@@ -15,8 +15,9 @@ export interface Actions {
   setCategories(categories: string[]): void;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
-export interface DomainActions {}
+export interface DomainActions {
+  toggleTask(id: ID): void;
+}
 
 export type AppState = AppData & { hasHydrated: boolean } & Actions & DomainActions;
 
@@ -53,7 +54,15 @@ function baseActions(set: Set): Actions {
 /** Ações de domínio, acrescentadas por cada área. */
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 function domainActions(set: Set, get: Get): DomainActions {
-  return {};
+  return {
+    toggleTask(id) {
+      set((s) => ({
+        tasks: s.tasks.map((t) =>
+          t.id === id ? { ...t, done: !t.done, doneAt: t.done ? undefined : new Date().toISOString() } : t,
+        ),
+      }));
+    },
+  };
 }
 
 export function createAppStore() {
