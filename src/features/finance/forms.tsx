@@ -45,12 +45,15 @@ export function TransactionDialog({
           close();
         }}
       >
-        <Field label="Tipo" group>
-          <Chips value={type} onChange={setType} options={[{ value: "gasto", label: "Gasto" }, { value: "rendimento", label: "Rendimento" }]} />
-        </Field>
+        {/* o rendimento de uma fatura muda-se pela fatura */}
+        {!tx?.invoiceId && (
+          <Field label="Tipo" group>
+            <Chips value={type} onChange={setType} options={[{ value: "gasto", label: "Gasto" }, { value: "rendimento", label: "Rendimento" }]} />
+          </Field>
+        )}
         <div style={row2}>
           <Field label="Valor (€)">
-            <input className="input" autoFocus inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="12,50" />
+            <input className="input" autoFocus inputMode="decimal" disabled={!!tx?.invoiceId} value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="12,50" />
           </Field>
           <Field label="Data">
             <input className="input" type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
@@ -92,7 +95,7 @@ export function InvoiceDialog({ open, onOpenChange, invoice }: { open: boolean; 
           if (!client.trim()) return toast.error("Escreve o cliente");
           if (cents === null || cents === 0) return toast.error("Valor inválido. Escreve, por exemplo, 280,00");
           const data = { client: client.trim(), description: description.trim(), amountCents: cents, dueDate };
-          if (invoice) actions().update("invoices", invoice.id, data);
+          if (invoice) actions().updateInvoice(invoice.id, data);
           else actions().add("invoices", { ...data, status: "pendente" });
           toast.success(invoice ? "Fatura atualizada" : "Fatura criada");
           close();

@@ -1,5 +1,5 @@
 import { createStore } from "zustand";
-import { createJSONStorage, persist } from "zustand/middleware";
+import { createJSONStorage, persist, type StateStorage } from "zustand/middleware";
 import { incomeForInvoice } from "@/lib/finance";
 import { newId } from "@/lib/ids";
 import { descendantIds } from "@/lib/notes";
@@ -20,6 +20,7 @@ export interface Actions {
 export interface DomainActions {
   toggleTask(id: ID): void;
   setInvoicePaid(id: ID, paid: boolean, today: DateKey): void;
+  updateInvoice(id: ID, patch: Partial<ItemOf<"invoices">>): void;
   removeInvoice(id: ID): void;
   toggleHabit(habitId: ID, date: DateKey): void;
   removeHabit(id: ID): void;
@@ -29,7 +30,7 @@ export interface DomainActions {
   removeNote(id: ID): void;
 }
 
-export type AppState = AppData & { hasHydrated: boolean } & Actions & DomainActions;
+export type AppState = AppData & { hasHydrated: boolean; hydrateError: boolean } & Actions & DomainActions;
 
 type Set = (fn: (s: AppState) => Partial<AppState>) => void;
 type Get = () => AppState;
@@ -65,6 +66,20 @@ function baseActions(set: Set): Actions {
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 function domainActions(set: Set, get: Get): DomainActions {
   return {
+    updateInvoice(id, patch) {
+      set((s) => {
+        const inv = s.invoices.find((i) => i.id === id);
+        if (!inv) return {};
+        const next = { ...inv, ...patch };
+        // uma fatura paga e o rendimento ligado não podem divergir
+        const transactions = s.transactions.map((t) => {
+          if (t.invoiceId !== id) return t;
+          const { amountCents, note } = incomeForInvoice(next, t.date);
+          return { ...t, amountCents, note };
+        });
+        return { invoices: s.invoices.map((i) => (i.id === id ? next : i)), transactions };
+      });
+    },
     setInvoicePaid(id, paid, today) {
       set((s) => {
         const inv = s.invoices.find((i) => i.id === id);
@@ -121,7 +136,21 @@ function domainActions(set: Set, get: Get): DomainActions {
   };
 }
 
-export function createAppStore() {
+export function createAppStore(base: StateStorage = idbStorage, onWrite?: () => void) {
+  // só grava depois de ler com sucesso: uma leitura falhada não pode apagar os dados guardados
+  let canWrite = false;
+  // o que está no disco; gravar o mesmo não conta como mudança (evita ecos entre separadores)
+  let last: string | null = null;
+  const guarded: StateStorage = {
+    getItem: async (k) => (last = await base.getItem(k)),
+    setItem: async (k, v) => {
+      if (!canWrite || v === last) return;
+      last = v;
+      await base.setItem(k, v);
+      onWrite?.();
+    },
+    removeItem: (k) => base.removeItem(k),
+  };
   const store = createStore<AppState>()(
     persist(
       (set, get) => {
@@ -129,17 +158,19 @@ export function createAppStore() {
         return {
           ...emptyData(),
           hasHydrated: false,
+          hydrateError: false,
           ...baseActions(s),
           ...domainActions(s, get),
         };
       },
       {
         name: STORE_KEY,
-        storage: createJSONStorage(() => idbStorage),
+        storage: createJSONStorage(() => guarded),
         skipHydration: true,
         partialize: (s) => Object.fromEntries(DATA_KEYS.map((k) => [k, s[k]])) as unknown as AppData,
-        onRehydrateStorage: () => () => {
-          queueMicrotask(() => store.setState({ hasHydrated: true }));
+        onRehydrateStorage: () => (_state, error) => {
+          if (!error) canWrite = true;
+          queueMicrotask(() => store.setState(error ? { hydrateError: true } : { hasHydrated: true, hydrateError: false }));
         },
       },
     ),

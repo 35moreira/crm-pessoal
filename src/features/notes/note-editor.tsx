@@ -15,17 +15,32 @@ export default function NoteEditor({ note }: { note: NotePage }) {
     initialContent: note.content.length ? (note.content as PartialBlock[]) : undefined,
   });
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  // grava o que ficou pendente ao trocar de página ou sair
-  useEffect(() => () => clearTimeout(timer.current), []);
+  const pending = useRef<() => void>(undefined);
+  // grava o que ficou pendente ao trocar de página, mudar de separador ou sair
+  useEffect(() => {
+    const flush = () => pending.current?.();
+    const onHide = () => document.visibilityState === "hidden" && flush();
+    window.addEventListener("pagehide", flush);
+    document.addEventListener("visibilitychange", onHide);
+    return () => {
+      flush();
+      window.removeEventListener("pagehide", flush);
+      document.removeEventListener("visibilitychange", onHide);
+    };
+  }, []);
   return (
     <BlockNoteView
       editor={editor}
       theme="light"
       onChange={() => {
-        clearTimeout(timer.current);
-        timer.current = setTimeout(() => {
+        const save = () => {
+          clearTimeout(timer.current);
+          pending.current = undefined;
           actions().update("notes", note.id, { content: editor.document as unknown[], updatedAt: new Date().toISOString() });
-        }, 500);
+        };
+        pending.current = save;
+        clearTimeout(timer.current);
+        timer.current = setTimeout(save, 500);
       }}
     />
   );
