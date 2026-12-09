@@ -45,11 +45,8 @@ export default function HabitosPage() {
                 const due = isDue(h, today);
                 return (
                   <div className="item habit-row" key={h.id} style={{ gap: 16 }}>
-                    {due ? (
-                      <Check checked={doneSet.has(`${h.id}|${today}`)} onChange={() => actions().toggleHabit(h.id, today)} label={`Marcar ${h.name} hoje`} />
-                    ) : (
-                      <span style={{ width: 20 }} />
-                    )}
+                    {/* também se marca num dia que não conta: fica registado, a sequência ignora-o */}
+                    <Check checked={doneSet.has(`${h.id}|${today}`)} onChange={() => actions().toggleHabit(h.id, today)} label={`Marcar ${h.name} hoje`} />
                     <button type="button" className="txt" onClick={() => setDlg({ habit: h })} style={{ textAlign: "left", minWidth: 180 }}>
                       <span className="t">{h.name}</span>
                       <span className="s">{due ? "conta hoje" : "hoje não conta"}</span>
