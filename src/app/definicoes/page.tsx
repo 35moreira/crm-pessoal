@@ -1,12 +1,13 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Download, Trash2, Upload, X } from "lucide-react";
+import { Download, Shapes, Trash2, Upload, X } from "lucide-react";
 import { toast } from "sonner";
 import { Btn, Card, CardHeader, PageHead } from "@/components/kit";
 import { ConfirmDialog } from "@/components/dialogs";
 import { exportBackup, parseBackup } from "@/lib/backup";
 import { toDateKey } from "@/lib/dates";
+import { sampleData } from "@/lib/sample-data";
 import type { AppData } from "@/lib/types";
 import { actions, appStore, useApp } from "@/store";
 
@@ -63,6 +64,10 @@ export default function DefinicoesPage() {
               <Upload className="size-4" strokeWidth={1.5} />
               Importar
             </Btn>
+            <Btn onClick={() => setPending(sampleData())}>
+              <Shapes className="size-4" strokeWidth={1.5} />
+              Carregar exemplo
+            </Btn>
             <Btn onClick={() => setConfirmReset(true)}>
               <Trash2 className="size-4" strokeWidth={1.5} />
               <span className="danger-text">Apagar tudo</span>
@@ -111,11 +116,11 @@ export default function DefinicoesPage() {
         open={pending !== null}
         onOpenChange={(o) => !o && setPending(null)}
         title="Substituir os dados atuais?"
-        description="Tudo o que tens agora é trocado pelo conteúdo do ficheiro."
+        description="Tudo o que tens agora é trocado pelos dados novos."
         confirmLabel="Importar"
         onConfirm={() => {
           if (pending) actions().replaceAll(pending);
-          toast.success("Dados importados");
+          toast.success("Dados carregados");
         }}
       />
       <ConfirmDialog
