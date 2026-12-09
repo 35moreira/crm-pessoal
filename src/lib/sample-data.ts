@@ -1,5 +1,6 @@
 import { addDays, monthKey, startOfWeekKey, toDateKey, yearKey } from "./dates";
 import { newId } from "./ids";
+import { mySchedule } from "./my-schedule";
 import { emptyData, type AppData, type Weekday } from "./types";
 
 /** Dados de exemplo relativos a hoje, para ver a app cheia. */
@@ -10,24 +11,12 @@ export function sampleData(now = new Date()): AppData {
   const b = () => ({ id: newId(), createdAt: c });
   const d = emptyData();
 
-  const subj = (name: string, color: string, teacher: string) => {
-    const s = { ...b(), name, color, teacher };
-    d.subjects.push(s);
-    return s.id;
-  };
-  const mat = subj("Matemática A", "#FFE171", "Prof.ª Helena Costa");
-  const por = subj("Português", "#D7E1FE", "Prof. Rui Alves");
-  const fq = subj("Física e Química", "#FF7162", "Prof.ª Ana Dias");
-  const his = subj("História", "#FFC46B", "Prof. João Matos");
-  const ing = subj("Inglês", "#C9E8D2", "Prof.ª Sara Lopes");
-
-  const slot = (subjectId: string, weekday: Weekday, start: string, end: string, room: string) =>
-    d.classSlots.push({ ...b(), subjectId, weekday, start, end, room });
-  for (const w of [0, 2, 4] as Weekday[]) slot(mat, w, "10:05", "11:35", "2.14");
-  for (const w of [0, 1, 2, 3, 4] as Weekday[]) slot(por, w, "11:50", "13:20", "1.08");
-  for (const w of [1, 3] as Weekday[]) slot(fq, w, "08:30", "10:00", "Lab 2");
-  for (const w of [1, 4] as Weekday[]) slot(his, w, "14:30", "16:00", "3.02");
-  for (const w of [0, 2] as Weekday[]) slot(ing, w, "08:30", "10:00", "2.05");
+  // disciplinas, aulas e exames reais do 1.º semestre
+  const school = mySchedule();
+  d.subjects.push(...school.subjects);
+  d.classSlots.push(...school.slots);
+  d.tasks.push(...school.exams);
+  const clp = school.subjects.find((x) => x.name === "Comunicar em Língua Portuguesa")!.id;
 
   const hm = (h: number, m = 0) => `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
   const h = now.getHours();
@@ -38,10 +27,7 @@ export function sampleData(now = new Date()): AppData {
   task("Pagar a quota do ginásio", "pessoal", today, "21:00");
   task("Ligar à avó", "pessoal", today, undefined, { done: true, doneAt: c });
   task("Exportar o logótipo em SVG para a Marta", "clientes", today);
-  task("Rever apontamentos de Português", "escola", today, undefined, { subjectId: por });
-  task("Teste de Física e Química", "escola", addDays(today, 2), "08:30", { kind: "teste", subjectId: fq, priority: "alta" });
-  task("Trabalho de História", "escola", addDays(today, 5), "23:59", { kind: "trabalho", subjectId: his });
-  task("Teste de Matemática A", "escola", addDays(today, 9), "10:05", { kind: "teste", subjectId: mat });
+  task("Rever apontamentos de CLP", "escola", today, undefined, { subjectId: clp });
   task("Comprar presente para a mãe", "pessoal", addDays(today, 4));
 
   const tx = (type: "gasto" | "rendimento", amountCents: number, category: string, ago: number, note: string) =>
