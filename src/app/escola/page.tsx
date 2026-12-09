@@ -65,7 +65,7 @@ export default function EscolaPage() {
               </div>
             }
           />
-          <Timetable now={now} weekStart={weekStart} />
+          <Timetable key={weekStart} now={now} weekStart={weekStart} />
         </Card>
         <div className="c4" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <section className="card">

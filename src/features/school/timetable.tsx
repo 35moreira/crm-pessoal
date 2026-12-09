@@ -5,6 +5,7 @@ import { addDays, fromDateKey, minutesToTime, timeToMinutes, toDateKey } from "@
 import { slotOn } from "@/lib/school";
 import type { ClassSlot, DateKey, Weekday } from "@/lib/types";
 import { useApp } from "@/store";
+import { Seg } from "@/components/kit";
 import { SlotDialog, WEEKDAYS } from "./forms";
 
 const START = 8 * 60;
@@ -18,15 +19,24 @@ export function Timetable({ now, weekStart }: { now: Date; weekStart: DateKey })
   const [dlg, setDlg] = useState<{ slot?: ClassSlot; preset?: { weekday: Weekday; start: string } } | null>(null);
   const todayKey = toDateKey(now);
   const days = Array.from({ length: 6 }, (_, i) => addDays(weekStart, i));
+  // no telemóvel mostra um dia de cada vez (o resto esconde-se por CSS)
+  const [sel, setSel] = useState(() => Math.max(0, days.indexOf(todayKey)));
   const nowMin = now.getHours() * 60 + now.getMinutes();
   const hours = Array.from({ length: (END - START) / 60 + 1 }, (_, i) => START + i * 60);
 
   return (
-    <div className="wide">
-      <div style={{ display: "grid", gridTemplateColumns: "48px repeat(6, minmax(0, 1fr))", gap: 8 }}>
-        <div />
+    <div>
+      <div className="tt-days">
+        <Seg
+          value={String(sel)}
+          options={days.map((d, i) => ({ value: String(i), label: `${WEEKDAYS[i].slice(0, 3)} ${fromDateKey(d).getDate()}` }))}
+          onChange={(v) => setSel(Number(v))}
+        />
+      </div>
+      <div className="tt-grid" style={{ display: "grid", gridTemplateColumns: "48px repeat(6, minmax(0, 1fr))", gap: 8 }}>
+        <div className="tt-head" />
         {days.map((d, i) => (
-          <div key={d} style={{ fontSize: 13, color: d === todayKey ? "var(--ink)" : "var(--ink-3)", fontWeight: d === todayKey ? 500 : 400, paddingBottom: 8 }}>
+          <div key={d} className="tt-head" style={{ fontSize: 13, color: d === todayKey ? "var(--ink)" : "var(--ink-3)", fontWeight: d === todayKey ? 500 : 400, paddingBottom: 8 }}>
             {WEEKDAYS[i]} <span style={{ color: "var(--ink-faint)", fontWeight: 400 }}>{fromDateKey(d).getDate()}</span>
           </div>
         ))}
@@ -40,6 +50,7 @@ export function Timetable({ now, weekStart }: { now: Date; weekStart: DateKey })
         {days.map((day, wd) => (
           <div
             key={day}
+            className={wd === sel ? "tt-col on" : "tt-col"}
             role="button"
             tabIndex={-1}
             aria-label={`Nova aula ${WEEKDAYS[wd]}`}

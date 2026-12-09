@@ -59,3 +59,17 @@ describe("trocar as disciplinas do exemplo antigo", () => {
     expect(isOldSample(mySchedule().subjects)).toBe(false);
   });
 });
+
+describe("aulas de condução", () => {
+  it("5 aulas em dezembro com a hora certa", async () => {
+    const { myEvents } = await import("@/lib/my-schedule");
+    expect(myEvents().map((e) => `${e.date} ${e.time}`)).toEqual([
+      "2026-12-09 18:00",
+      "2026-12-11 17:00",
+      "2026-12-14 20:00",
+      "2026-12-15 18:00",
+      "2026-12-16 18:00",
+    ]);
+    expect(myEvents().every((e) => e.title === "Aula de condução")).toBe(true);
+  });
+});

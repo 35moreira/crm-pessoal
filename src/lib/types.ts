@@ -13,6 +13,8 @@ export interface Base {
 
 export interface Subject extends Base {
   name: string;
+  /** sigla para sítios apertados (calendário) */
+  short?: string;
   color: string;
   teacher?: string;
 }

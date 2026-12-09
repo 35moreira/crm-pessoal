@@ -1,6 +1,6 @@
 import { fromDateKey, weekdayOf } from "./dates";
 import { newId } from "./ids";
-import type { ClassSlot, Subject, Task } from "./types";
+import type { CalEvent, ClassSlot, Subject, Task } from "./types";
 
 // Horário do 1.º semestre (dez/26 – mar/27), transcrito da folha da escola.
 // As cores seguem a legenda, um pouco mais claras para o texto escuro se ler.
@@ -96,7 +96,7 @@ function parse(text: string) {
 export function mySchedule(): { subjects: Subject[]; slots: ClassSlot[]; exams: Task[] } {
   const createdAt = new Date().toISOString();
   const ids = Object.fromEntries(Object.keys(UC).map((code) => [code, newId()]));
-  const subjects = Object.entries(UC).map(([code, u]) => ({ id: ids[code], createdAt, name: u.name, color: u.color }));
+  const subjects = Object.entries(UC).map(([code, u]) => ({ id: ids[code], createdAt, name: u.name, short: code, color: u.color }));
   const slots = parse(AULAS).map((r) => ({
     id: newId(),
     createdAt,
@@ -129,3 +129,14 @@ export function isOldSample(subjects: Subject[]): boolean {
   const names = subjects.map((s) => s.name).sort();
   return names.length === OLD_SAMPLE.length && names.every((n, i) => n === OLD_SAMPLE[i]);
 }
+
+// aulas de condução (eventos do calendário)
+const CONDUCAO = ["2026-12-09 18:00", "2026-12-11 17:00", "2026-12-14 20:00", "2026-12-15 18:00", "2026-12-16 18:00"];
+
+export function myEvents(): CalEvent[] {
+  const createdAt = new Date().toISOString();
+  return CONDUCAO.map((s) => ({ id: newId(), createdAt, title: "Aula de condução", date: s.slice(0, 10), time: s.slice(11) }));
+}
+
+/** Sigla de uma UC pelo nome (para dados importados antes de haver siglas). */
+export const shortFor = (name: string) => Object.entries(UC).find(([, u]) => u.name === name)?.[0];

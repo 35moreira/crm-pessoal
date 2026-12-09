@@ -1,6 +1,6 @@
 import { addDays, monthKey, startOfWeekKey, toDateKey, yearKey } from "./dates";
 import { newId } from "./ids";
-import { mySchedule } from "./my-schedule";
+import { myEvents, mySchedule } from "./my-schedule";
 import { emptyData, type AppData, type Weekday } from "./types";
 
 /** Dados de exemplo relativos a hoje, para ver a app cheia. */
@@ -16,6 +16,7 @@ export function sampleData(now = new Date()): AppData {
   d.subjects.push(...school.subjects);
   d.classSlots.push(...school.slots);
   d.tasks.push(...school.exams);
+  d.events.push(...myEvents());
   const clp = school.subjects.find((x) => x.name === "Comunicar em Língua Portuguesa")!.id;
 
   const hm = (h: number, m = 0) => `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;

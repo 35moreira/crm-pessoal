@@ -116,10 +116,7 @@ export default function CalendarioPage() {
               </div>
             ))}
             {days.map((d) => {
-              const all = byDay(d);
-              // no mês as aulas viram uma contagem, senão enchem todos os dias
-              const classes = view === "mes" ? all.filter((i) => i.kind === "aula").length : 0;
-              const list = view === "mes" ? all.filter((i) => i.kind !== "aula") : all;
+              const list = byDay(d);
               const max = view === "mes" ? 3 : 99;
               const outside = view === "mes" && d.slice(0, 7) !== monthStart.slice(0, 7);
               return (
@@ -159,12 +156,6 @@ export default function CalendarioPage() {
                   >
                     {Number(d.slice(8))}
                   </span>
-                  {classes > 0 && (
-                    <span style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: "var(--ink-3)", padding: "1px 4px" }}>
-                      <Dot tone="blue" />
-                      {classes} {classes === 1 ? "aula" : "aulas"}
-                    </span>
-                  )}
                   {list.slice(0, max).map((i) => (
                     <Item key={`${i.kind}-${i.id}-${d}`} i={i} />
                   ))}

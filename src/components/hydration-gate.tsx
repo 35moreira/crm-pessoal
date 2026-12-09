@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, type ReactNode } from "react";
-import { isOldSample, mySchedule } from "@/lib/my-schedule";
+import { isOldSample, myEvents, mySchedule, shortFor } from "@/lib/my-schedule";
 import { appStore, useApp } from "@/store";
 
 export function HydrationGate({ children }: { children: ReactNode }) {
@@ -18,6 +18,24 @@ export function HydrationGate({ children }: { children: ReactNode }) {
     const old = new Set(s.subjects.map((x) => x.id));
     for (const t of s.tasks) if (t.subjectId && old.has(t.subjectId)) s.remove("tasks", t.id);
     s.importSchedule(mySchedule());
+  }, [ready]);
+  // horário importado antes das siglas: junta a sigla a cada UC
+  useEffect(() => {
+    if (!ready) return;
+    const s = appStore.getState();
+    for (const x of s.subjects) {
+      const short = !x.short && shortFor(x.name);
+      if (short) s.update("subjects", x.id, { short });
+    }
+  }, [ready]);
+  // aulas de condução: juntam-se uma vez; se apagares alguma, não volta
+  // shortcut: a marca vive no localStorage (fora do backup); trocar por uma lista de patches no store se houver mais
+  useEffect(() => {
+    if (!ready || localStorage.getItem("mc:conducao-dez26")) return;
+    const s = appStore.getState();
+    const have = new Set(s.events.map((e) => `${e.title}|${e.date}|${e.time}`));
+    for (const e of myEvents()) if (!have.has(`${e.title}|${e.date}|${e.time}`)) s.add("events", { title: e.title, date: e.date, time: e.time });
+    localStorage.setItem("mc:conducao-dez26", "1");
   }, [ready]);
   if (failed)
     return (
