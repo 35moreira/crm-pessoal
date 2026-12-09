@@ -89,7 +89,11 @@ export default function OssisPage() {
                     <div key={l.id} className="item link-row">
                       <a href={l.url} target="_blank" rel="noopener noreferrer" className="txt" style={{ flex: 1, minWidth: 0 }}>
                         <span className="t">{l.title}</span>
-                        <span className="s">{host(l.url)}</span>
+                        <span className="s">
+                          {host(l.url)}
+                          {/* um painel local só responde com o servidor dele ligado */}
+                          {/^localhost|^127\./.test(host(l.url)) && " · liga primeiro o atalho dele no Mac"}
+                        </span>
                       </a>
                       <IconButton icon={Pencil} label={`Editar ${l.title}`} onClick={() => setDlg({ link: l, group: l.group })} />
                       <a className="icon-btn" href={l.url} target="_blank" rel="noopener noreferrer" aria-label={`Abrir ${l.title}`} title={`Abrir ${l.title}`}>

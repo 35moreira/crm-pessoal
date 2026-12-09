@@ -53,16 +53,16 @@ export function BalanceChart({ points }: { points: { month: string; cents: numbe
       {pts.length > 1 && <path d={`${path} L${last[0]},${y(bottom)} L${pts[0][0]},${y(bottom)} Z`} fill="url(#bal-fill)" />}
       <path d={path} fill="none" stroke="url(#bal-line)" strokeWidth={2.5} strokeLinecap="round" />
       {pts.map(([px, py], i) => (
-        <circle key={i} cx={px} cy={py} r={i === pts.length - 1 ? 5 : 4} fill={i === pts.length - 1 ? "#222527" : "#fff"} stroke={i === pts.length - 1 ? "#fff" : "#FFB066"} strokeWidth={2} />
+        <circle key={i} cx={px} cy={py} r={i === pts.length - 1 ? 5 : 4} fill={i === pts.length - 1 ? "var(--ink)" : "var(--surface)"} stroke={i === pts.length - 1 ? "var(--surface)" : "#FFB066"} strokeWidth={2} />
       ))}
       {points.map((p, i) => (
-        <text key={p.month} className="ax" x={x(i)} y={H - 12} textAnchor="middle" style={i === points.length - 1 ? { fill: "#222527", fontWeight: 500 } : undefined}>
+        <text key={p.month} className="ax" x={x(i)} y={H - 12} textAnchor="middle" style={i === points.length - 1 ? { fill: "var(--ink)", fontWeight: 500 } : undefined}>
           {MONTHS[Number(p.month.slice(5)) - 1]}
         </text>
       ))}
       {last && (
         <g transform={`translate(${Math.min(last[0], W - 64)},${last[1] < T + 40 ? last[1] + 32 : last[1] - 32})`}>
-          <rect x={-56} y={-14} width={112} height={28} rx={14} fill="#222527" />
+          <rect x={-56} y={-14} width={112} height={28} rx={14} fill="var(--ink)" />
           <text className="now-label" x={0} y={4} textAnchor="middle">
             {formatEUR(points[points.length - 1].cents)}
           </text>

@@ -44,6 +44,13 @@ export function HydrationGate({ children }: { children: ReactNode }) {
     }
     localStorage.setItem("mc:links-ossis", "1");
   }, [ready]);
+  // atalho pedido depois: entra uma vez, mesmo que já haja outros
+  useEffect(() => {
+    if (!ready || localStorage.getItem("mc:link-darf")) return;
+    const s = appStore.getState();
+    if (!s.links.some((l) => l.url.includes("darfsdc.org"))) s.add("links", { title: "DARF", url: "https://darfsdc.org/", group: "clientes" });
+    localStorage.setItem("mc:link-darf", "1");
+  }, [ready]);
   // horário importado antes das siglas: junta a sigla a cada UC
   useEffect(() => {
     if (!ready) return;

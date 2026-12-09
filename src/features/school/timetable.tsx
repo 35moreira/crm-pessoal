@@ -93,6 +93,7 @@ export function Timetable({ now, weekStart }: { now: Date; weekStart: DateKey })
                       height: h - 4,
                       borderRadius: 10,
                       background: sub?.color ?? "var(--raised)",
+                      color: sub?.color ? "var(--on-pastel)" : undefined,
                       padding: "8px 10px",
                       textAlign: "left",
                       overflow: "hidden",

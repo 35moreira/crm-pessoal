@@ -5,11 +5,13 @@ import type { PartialBlock } from "@blocknote/core";
 import { pt } from "@blocknote/core/locales";
 import { useCreateBlockNote } from "@blocknote/react";
 import { BlockNoteView } from "@blocknote/shadcn";
+import { useTheme } from "next-themes";
 import "@blocknote/shadcn/style.css";
 import { actions } from "@/store";
 import type { NotePage } from "@/lib/types";
 
 export default function NoteEditor({ note }: { note: NotePage }) {
+  const { resolvedTheme } = useTheme();
   const editor = useCreateBlockNote({
     dictionary: pt,
     initialContent: note.content.length ? (note.content as PartialBlock[]) : undefined,
@@ -31,7 +33,7 @@ export default function NoteEditor({ note }: { note: NotePage }) {
   return (
     <BlockNoteView
       editor={editor}
-      theme="light"
+      theme={resolvedTheme === "dark" ? "dark" : "light"}
       onChange={() => {
         const save = () => {
           clearTimeout(timer.current);

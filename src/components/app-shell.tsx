@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, Plus, Search } from "lucide-react";
+import { Menu, Moon, Plus, Search, Sun } from "lucide-react";
+import { useTheme } from "next-themes";
 import { useState, type ReactNode } from "react";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { CommandPalette } from "./command-palette";
@@ -25,6 +26,18 @@ export function openPalette() {
   window.dispatchEvent(new Event("mc:palette"));
 }
 
+function ThemeButton() {
+  const { resolvedTheme, setTheme } = useTheme();
+  // rótulo fixo: o tema só se conhece no browser e o HTML do servidor tem de bater certo
+  return (
+    <button type="button" className="icon-btn theme-btn" aria-label="Mudar tema" title="Mudar tema" onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}>
+      {/* os dois ícones no HTML: o tema só se sabe no browser, o CSS mostra o certo sem saltar */}
+      <Moon className="size-4 only-light" strokeWidth={1.5} />
+      <Sun className="size-4 only-dark" strokeWidth={1.5} />
+    </button>
+  );
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const [menu, setMenu] = useState(false);
@@ -44,6 +57,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           ))}
         </nav>
         <div className="actions">
+          <ThemeButton />
           <button type="button" className="btn btn-ghost" aria-label="Pesquisar" onClick={() => openPalette()}>
             <Search className="size-4" strokeWidth={1.5} />
             <span className="hide-sm">Pesquisar</span><span className="kbd hide-sm">⌘K</span>

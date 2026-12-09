@@ -44,7 +44,7 @@ export function SubjectDialog({ open, onOpenChange, subject }: { open: boolean; 
                 aria-label={`Cor ${c}`}
                 aria-pressed={c === color}
                 onClick={() => setColor(c)}
-                style={{ width: 28, height: 28, borderRadius: 999, background: c, boxShadow: c === color ? "0 0 0 2px #fff, 0 0 0 4px var(--ink)" : "inset 0 0 0 1px var(--line)" }}
+                style={{ width: 28, height: 28, borderRadius: 999, background: c, boxShadow: c === color ? "0 0 0 2px var(--surface), 0 0 0 4px var(--ink)" : "inset 0 0 0 1px var(--line)" }}
               />
             ))}
           </div>

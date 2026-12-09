@@ -152,7 +152,7 @@ export default function CalendarioPage() {
                       borderRadius: 999,
                       marginBottom: 4,
                       background: d === today ? "var(--ink)" : undefined,
-                      color: d === today ? "#fff" : "var(--ink-2)",
+                      color: d === today ? "var(--on-ink)" : "var(--ink-2)",
                     }}
                   >
                     {Number(d.slice(8))}
