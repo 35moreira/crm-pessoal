@@ -3,8 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
-import { Btn, Card, Dot, IconButton, PageHead, Seg, type DotTone } from "@/components/kit";
+import { Btn, Card, CardHeader, Dot, IconButton, PageHead, Seg, type DotTone } from "@/components/kit";
 import { EventDialog } from "@/features/calendar/event-dialog";
+import { QuickAgenda } from "@/features/calendar/quick-agenda";
 import { WeekGrid } from "@/features/calendar/week-grid";
 import { addDays, fromDateKey, startOfWeekKey, toDateKey } from "@/lib/dates";
 import { calendarItems, type CalItem } from "@/lib/calendar";
@@ -104,6 +105,10 @@ export default function CalendarioPage() {
         }
       />
       <div className="mc-grid">
+        <Card span={12}>
+          <CardHeader title="Agendar" meta="escreve tudo, um evento por linha" />
+          <QuickAgenda />
+        </Card>
         <Card span={12}>
           <div style={{ display: "flex", gap: 16, marginBottom: 12, fontSize: 12, color: "var(--ink-3)" }}>
             {(Object.keys(TONE) as CalItem["kind"][]).map((k) => (

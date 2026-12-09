@@ -1,20 +1,27 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CalendarPlus, CheckSquare, FileText, Receipt, TrendingDown, TrendingUp } from "lucide-react";
+import { CalendarCheck, CalendarPlus, CheckSquare, ListPlus, FileText, Receipt, TrendingDown, TrendingUp } from "lucide-react";
 import { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { FormDialog } from "@/components/dialogs";
 import { EventDialog } from "@/features/calendar/event-dialog";
+import { QuickAgenda } from "@/features/calendar/quick-agenda";
 import { InvoiceDialog, TransactionDialog } from "@/features/finance/forms";
 import { TaskDialog } from "@/features/tasks/task-form";
+import { toast } from "sonner";
+import { describeWhen, parseQuickEvent } from "@/lib/quick-add";
 import { actions, useApp } from "@/store";
 import { NAV } from "./app-shell";
 
-type Create = "tarefa" | "gasto" | "rendimento" | "fatura" | "evento" | null;
+type Create = "tarefa" | "gasto" | "rendimento" | "fatura" | "evento" | "agenda" | null;
 
 export function CommandPalette() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  // frase como "ginásio amanhã às 18h": aparece em primeiro lugar para agendar com Enter
+  const quick = useMemo(() => (open ? parseQuickEvent(query) : undefined), [open, query]);
   const [create, setCreate] = useState<Create>(null);
   const tasks = useApp((s) => s.tasks);
   const notes = useApp((s) => s.notes);
@@ -35,9 +42,21 @@ export function CommandPalette() {
     };
   }, []);
 
+  const changeOpen = (o: boolean) => {
+    setOpen(o);
+    if (!o) setQuery("");
+  };
   const run = (fn: () => void) => {
-    setOpen(false);
+    changeOpen(false);
     fn();
+  };
+  const schedule = () => {
+    if (!quick) return;
+    actions().add("events", quick);
+    toast.success(`${quick.title} · ${describeWhen(quick)}`, {
+      description: "Adicionado ao calendário",
+      action: { label: "Ver", onClick: () => router.push("/calendario") },
+    });
   };
   const newNote = () => {
     const id = actions().add("notes", { title: "", content: [], updatedAt: new Date().toISOString() });
@@ -47,11 +66,20 @@ export function CommandPalette() {
 
   return (
     <>
-      <CommandDialog open={open} onOpenChange={setOpen} title="Pesquisar" description="Criar ou ir para">
+      <CommandDialog open={open} onOpenChange={changeOpen} title="Pesquisar" description="Criar ou ir para">
         <Command className="rounded-2xl">
-          <CommandInput placeholder="Criar, ir para ou procurar" />
+          <CommandInput placeholder="Criar, procurar ou agendar: ginásio amanhã às 18h" value={query} onValueChange={setQuery} />
           <CommandList>
-            <CommandEmpty>Nada encontrado</CommandEmpty>
+            {!quick && <CommandEmpty>Nada encontrado</CommandEmpty>}
+            {quick && (
+              <CommandGroup heading="Agendar" forceMount>
+                <CommandItem value={`agendar ${query}`} keywords={[query]} forceMount onSelect={() => run(schedule)}>
+                  <CalendarCheck className={icon} strokeWidth={1.5} />
+                  <span className="truncate">{quick.title}</span>
+                  <span className="ml-auto shrink-0 tabular-nums text-[var(--ink-3)]">{describeWhen(quick)}</span>
+                </CommandItem>
+              </CommandGroup>
+            )}
             <CommandGroup heading="Criar">
               <CommandItem onSelect={() => run(() => setCreate("tarefa"))}>
                 <CheckSquare className={icon} strokeWidth={1.5} /> Tarefa ou lembrete
@@ -67,6 +95,9 @@ export function CommandPalette() {
               </CommandItem>
               <CommandItem onSelect={() => run(() => setCreate("evento"))}>
                 <CalendarPlus className={icon} strokeWidth={1.5} /> Evento
+              </CommandItem>
+              <CommandItem value="agendar vários eventos agenda" onSelect={() => run(() => setCreate("agenda"))}>
+                <ListPlus className={icon} strokeWidth={1.5} /> Agendar vários de uma vez
               </CommandItem>
               <CommandItem onSelect={() => run(newNote)}>
                 <FileText className={icon} strokeWidth={1.5} /> Nota
@@ -107,6 +138,11 @@ export function CommandPalette() {
       {(create === "gasto" || create === "rendimento") && <TransactionDialog open onOpenChange={(o) => !o && setCreate(null)} type={create} />}
       {create === "fatura" && <InvoiceDialog open onOpenChange={(o) => !o && setCreate(null)} />}
       {create === "evento" && <EventDialog open onOpenChange={(o) => !o && setCreate(null)} />}
+      {create === "agenda" && (
+        <FormDialog open onOpenChange={(o) => !o && setCreate(null)} title="Agendar">
+          <QuickAgenda autoFocus onDone={() => setCreate(null)} />
+        </FormDialog>
+      )}
     </>
   );
 }
