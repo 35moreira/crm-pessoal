@@ -2,25 +2,61 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, Moon, Plus, Search, Sun } from "lucide-react";
+import {
+  Briefcase,
+  CalendarDays,
+  GraduationCap,
+  House,
+  LayoutGrid,
+  ListChecks,
+  Moon,
+  NotebookPen,
+  Plus,
+  Repeat,
+  Search,
+  Settings,
+  Sun,
+  Target,
+  Wallet,
+  type LucideIcon,
+} from "lucide-react";
 import { useTheme } from "next-themes";
 import { useState, type ReactNode } from "react";
+import { Separator } from "@/components/ui/separator";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { CommandPalette } from "./command-palette";
 import { HydrationGate } from "./hydration-gate";
 
 export const NAV = [
-  { href: "/", label: "Início" },
-  { href: "/escola", label: "ISTEC" },
-  { href: "/ossis", label: "OSSIS" },
-  { href: "/financas", label: "Finanças" },
-  { href: "/tarefas", label: "Tarefas" },
-  { href: "/habitos", label: "Hábitos" },
-  { href: "/goals", label: "Goals" },
-  { href: "/calendario", label: "Calendário" },
-  { href: "/notas", label: "Notas" },
-  { href: "/definicoes", label: "Definições" },
+  { href: "/", label: "Início", icon: House },
+  { href: "/ossis", label: "OSSIS", icon: Briefcase },
+  { href: "/financas", label: "Finanças", icon: Wallet },
+  { href: "/habitos", label: "Hábitos", icon: Repeat },
+  { href: "/goals", label: "Goals", icon: Target },
+  { href: "/tarefas", label: "Tarefas", icon: ListChecks },
+  { href: "/calendario", label: "Calendário", icon: CalendarDays },
+  { href: "/notas", label: "Notas", icon: NotebookPen },
+  { href: "/escola", label: "ISTEC", icon: GraduationCap },
+  { href: "/definicoes", label: "Definições", icon: Settings },
 ] as const;
+
+type NavHref = (typeof NAV)[number]["href"];
+const byHref = (href: NavHref) => NAV.find((n) => n.href === href)!;
+
+// menu "Ir para" no telemóvel: secções agrupadas por tema; Definições fica à parte, no fim
+const SHEET_GROUPS: { label: string; items: NavHref[] }[] = [
+  { label: "Dia a dia", items: ["/", "/tarefas", "/calendario", "/notas"] },
+  { label: "Vida", items: ["/financas", "/habitos", "/goals"] },
+  { label: "Trabalho e estudo", items: ["/ossis", "/escola"] },
+];
+
+// barra de baixo no telemóvel: as 4 primeiras secções; o resto no botão redondo
+const DOCK: { href: string; label: string; icon: LucideIcon }[] = [
+  { href: "/", label: "Início", icon: House },
+  { href: "/ossis", label: "OSSIS", icon: Briefcase },
+  { href: "/financas", label: "Finanças", icon: Wallet },
+  { href: "/habitos", label: "Hábitos", icon: Repeat },
+];
 
 export function openPalette() {
   window.dispatchEvent(new Event("mc:palette"));
@@ -66,24 +102,52 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Plus className="size-4" strokeWidth={1.5} />
             Novo
           </button>
-          {/* no telemóvel as secções vivem num menu, em vez de uma pílula cortada */}
+        </div>
+      </header>
+      {/* no telemóvel: barra flutuante em baixo, com o resto das secções no botão redondo */}
+      <div className="dock">
+        <nav className="dock-bar" aria-label="Secções principais">
+          {DOCK.map(({ href, label, icon: Icon }) => (
+            <Link key={href} href={href} className="dock-tab" aria-current={isActive(href) ? "page" : undefined}>
+              <Icon className="size-[22px]" strokeWidth={1.75} />
+              {label}
+            </Link>
+          ))}
+        </nav>
           <Sheet open={menu} onOpenChange={setMenu}>
-            <SheetTrigger render={<button type="button" className="icon-btn menu-btn" aria-label="Secções" />}>
-              <Menu className="size-4" strokeWidth={1.5} />
+            <SheetTrigger
+              render={<button type="button" className="dock-more" aria-label="Mais secções" data-on={DOCK.some((d) => isActive(d.href)) ? undefined : ""} />}
+            >
+              <LayoutGrid className="size-[22px]" strokeWidth={1.75} />
             </SheetTrigger>
             <SheetContent side="bottom" className="nav-sheet">
               <SheetTitle className="nav-sheet-title">Ir para</SheetTitle>
-              <nav aria-label="Secções" className="nav-sheet-list">
-                {NAV.map((n) => (
-                  <Link key={n.href} href={n.href} className="nav-sheet-item" aria-current={isActive(n.href) ? "page" : undefined} onClick={() => setMenu(false)}>
-                    {n.label}
-                  </Link>
+              <nav aria-label="Secções" className="nav-sheet-nav">
+                {SHEET_GROUPS.map((g) => (
+                  <section key={g.label} className="nav-sheet-group" aria-label={g.label}>
+                    <h3 className="nav-sheet-label">{g.label}</h3>
+                    <div className="nav-sheet-list">
+                      {g.items.map((href) => {
+                        const { label, icon: Icon } = byHref(href);
+                        return (
+                          <Link key={href} href={href} className="nav-sheet-item" aria-current={isActive(href) ? "page" : undefined} onClick={() => setMenu(false)}>
+                            <Icon className="size-[18px]" strokeWidth={1.5} aria-hidden />
+                            {label}
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  </section>
                 ))}
+                <Separator className="nav-sheet-sep" />
+                <Link href="/definicoes" className="nav-sheet-item" aria-current={isActive("/definicoes") ? "page" : undefined} onClick={() => setMenu(false)}>
+                  <Settings className="size-[18px]" strokeWidth={1.5} aria-hidden />
+                  Definições
+                </Link>
               </nav>
             </SheetContent>
           </Sheet>
-        </div>
-      </header>
+      </div>
       <main>
         <HydrationGate>
           {children}

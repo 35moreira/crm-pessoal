@@ -243,15 +243,30 @@ textarea.input{height:auto;padding:10px 12px;min-height:80px}
 .chip{height:32px;padding:0 12px;border-radius:var(--r-full);box-shadow:inset 0 0 0 1px var(--line-strong);color:var(--ink-2);font-size:13px;transition:background-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease)}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--on-ink);box-shadow:none}
 .danger-text{color:var(--red-ink)}
-.menu-btn{display:none}
+.dock{display:none}
+.dock-bar,.dock-more{background:color-mix(in srgb,var(--surface) 72%,transparent);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);box-shadow:inset 0 0 0 1px var(--line-strong),0 8px 32px rgba(0,0,0,.16)}
+.dock-bar{flex:1;display:grid;grid-template-columns:repeat(4,1fr);padding:6px;border-radius:999px}
+.dock-tab{height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:999px;font-size:11px;line-height:14px;font-weight:500;color:var(--ink-2);transition:background-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease)}
+.dock-tab[aria-current]{color:var(--ink);background:var(--raised)}
+.dock-more{width:68px;height:68px;flex:none;border-radius:999px;display:grid;place-items:center;color:var(--ink-2);transition:color var(--t-fast) var(--ease)}
+.dock-more[data-on]{color:var(--ink)}
+.dock-tab:active,.dock-more:active{transform:scale(.96)}
 .tt-days{display:none}
-.nav-sheet{border-radius:24px 24px 0 0;padding:8px 16px 24px;background:var(--surface);border:0;box-shadow:0 -8px 32px rgba(34,37,39,.08)}
-.nav-sheet-title{font-size:13px;line-height:16px;color:var(--ink-3);font-weight:400;padding:16px 12px 8px}
+.nav-sheet{border-radius:24px 24px 0 0;padding:8px 16px max(24px,env(safe-area-inset-bottom));background:var(--surface);border:0;box-shadow:0 -8px 32px rgba(34,37,39,.08)}
+.nav-sheet-title{font-size:15px;line-height:20px;color:var(--ink);font-weight:500;padding:12px 12px 4px;min-height:36px;display:flex;align-items:center}
+.nav-sheet-nav{display:flex;flex-direction:column}
+.nav-sheet-group{display:flex;flex-direction:column;gap:4px;padding-top:16px}
+.nav-sheet-label{font-size:12px;line-height:16px;font-weight:400;color:var(--ink-3);padding:0 12px 4px}
 .nav-sheet-list{display:grid;grid-template-columns:1fr 1fr;gap:4px}
-.nav-sheet-item{height:48px;display:flex;align-items:center;gap:10px;padding:0 12px;border-radius:14px;font-size:16px;color:var(--ink-2);transition:background-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease)}
+.nav-sheet-item{height:48px;display:flex;align-items:center;gap:12px;padding:0 12px;border-radius:14px;font-size:16px;color:var(--ink-2);transition:background-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease)}
+.nav-sheet-item svg{flex:none;color:var(--ink-3);transition:color var(--t-fast) var(--ease)}
 .nav-sheet-item:hover{background:var(--raised);color:var(--ink)}
+.nav-sheet-item:active{transform:scale(.98)}
+.nav-sheet-item:focus-visible{outline:2px solid var(--line-hover,var(--line-strong));outline-offset:2px}
 .nav-sheet-item[aria-current]{background:var(--raised);color:var(--ink);font-weight:500}
-.nav-sheet-item[aria-current]::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--yellow);box-shadow:inset 0 0 0 1px rgba(34,37,39,.12)}
+.nav-sheet-item[aria-current] svg{color:var(--ink)}
+.nav-sheet-item[aria-current]::after{content:"";margin-left:auto;width:8px;height:8px;border-radius:50%;background:var(--yellow);box-shadow:inset 0 0 0 1px rgba(34,37,39,.12)}
+.nav-sheet-sep{margin:16px 12px 8px;width:auto;background:var(--line)}
 .cal-item{transition:background-color var(--t-fast) var(--ease)}
 .cal-item:hover{background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
 .note-body{margin:0 -54px}
@@ -264,7 +279,8 @@ textarea.input{height:auto;padding:10px 12px;min-height:80px}
 @media (max-width:900px){
   .top{grid-template-columns:1fr auto;height:64px;padding:0 16px}
   .tabs{display:none}
-  .menu-btn{display:grid}
+  .dock{display:flex;align-items:center;gap:10px;position:fixed;z-index:40;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom))}
+  main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
   .actions .icon-btn,.actions .btn{height:40px}
   .actions .icon-btn{width:40px}
   .actions .btn-ghost{width:40px;padding:0;justify-content:center}

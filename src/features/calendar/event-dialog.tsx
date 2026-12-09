@@ -8,10 +8,10 @@ import { toDateKey } from "@/lib/dates";
 import type { CalEvent } from "@/lib/types";
 import { actions } from "@/store";
 
-export function EventDialog({ open, onOpenChange, event, date }: { open: boolean; onOpenChange: (o: boolean) => void; event?: CalEvent; date?: string }) {
+export function EventDialog({ open, onOpenChange, event, date, at }: { open: boolean; onOpenChange: (o: boolean) => void; event?: CalEvent; date?: string; at?: string }) {
   const [title, setTitle] = useState(event?.title ?? "");
   const [d, setD] = useState(event?.date ?? date ?? toDateKey(new Date()));
-  const [time, setTime] = useState(event?.time ?? "");
+  const [time, setTime] = useState(event?.time ?? at ?? "");
   const close = () => onOpenChange(false);
   return (
     <FormDialog open={open} onOpenChange={onOpenChange} title={event ? "Editar evento" : "Novo evento"}>

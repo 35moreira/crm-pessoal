@@ -5,8 +5,10 @@ import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { Btn, Card, Dot, IconButton, PageHead, Seg, type DotTone } from "@/components/kit";
 import { EventDialog } from "@/features/calendar/event-dialog";
+import { WeekGrid } from "@/features/calendar/week-grid";
 import { addDays, fromDateKey, startOfWeekKey, toDateKey } from "@/lib/dates";
 import { calendarItems, type CalItem } from "@/lib/calendar";
+import { useNow } from "@/lib/use-now";
 import type { AppData, CalEvent } from "@/lib/types";
 import { useApp } from "@/store";
 
@@ -35,10 +37,11 @@ function useData(): AppData {
 export default function CalendarioPage() {
   const router = useRouter();
   const data = useData();
-  const today = toDateKey(new Date());
-  const [view, setView] = useState<"mes" | "semana">("mes");
+  const now = useNow();
+  const today = toDateKey(now);
+  const [view, setView] = useState<"mes" | "semana">("semana");
   const [anchor, setAnchor] = useState(today);
-  const [dlg, setDlg] = useState<{ event?: CalEvent; date?: string } | null>(null);
+  const [dlg, setDlg] = useState<{ event?: CalEvent; date?: string; at?: string } | null>(null);
 
   const a = fromDateKey(anchor);
   const monthStart = toDateKey(new Date(a.getFullYear(), a.getMonth(), 1));
@@ -110,6 +113,16 @@ export default function CalendarioPage() {
               </span>
             ))}
           </div>
+          {view === "semana" ? (
+            <WeekGrid
+              days={days}
+              today={today}
+              nowMin={now.getHours() * 60 + now.getMinutes()}
+              byDay={byDay}
+              onOpen={open}
+              onNew={(date, at) => setDlg({ date, at })}
+            />
+          ) : (
           <div className="wide" style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: 4 }}>
             {DAYS.map((d) => (
               <div key={d} style={{ fontSize: 12, color: "var(--ink-3)", padding: "0 8px 8px" }}>
@@ -177,9 +190,10 @@ export default function CalendarioPage() {
               );
             })}
           </div>
+          )}
         </Card>
       </div>
-      {dlg && <EventDialog open onOpenChange={(o) => !o && setDlg(null)} event={dlg.event} date={dlg.date} />}
+      {dlg && <EventDialog open onOpenChange={(o) => !o && setDlg(null)} event={dlg.event} date={dlg.date} at={dlg.at} />}
     </>
   );
 }
