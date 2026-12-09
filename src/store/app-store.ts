@@ -2,6 +2,7 @@ import { createStore } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { incomeForInvoice } from "@/lib/finance";
 import { newId } from "@/lib/ids";
+import { descendantIds } from "@/lib/notes";
 import { DATA_KEYS, emptyData, type AppData, type Collection, type DateKey, type ID, type ItemOf, type NewItem } from "@/lib/types";
 import { idbStorage } from "./storage";
 
@@ -25,6 +26,7 @@ export interface DomainActions {
   toggleGoalItem(goalId: ID, itemId: ID): void;
   addGoalItem(goalId: ID, title: string): void;
   removeGoalItem(goalId: ID, itemId: ID): void;
+  removeNote(id: ID): void;
 }
 
 export type AppState = AppData & { hasHydrated: boolean } & Actions & DomainActions;
@@ -102,6 +104,12 @@ function domainActions(set: Set, get: Get): DomainActions {
     },
     removeGoalItem(goalId, itemId) {
       set((s) => ({ goals: s.goals.map((g) => (g.id === goalId ? { ...g, items: g.items.filter((i) => i.id !== itemId) } : g)) }));
+    },
+    removeNote(id) {
+      set((s) => {
+        const gone = new Set([id, ...descendantIds(s.notes, id)]);
+        return { notes: s.notes.filter((n) => !gone.has(n.id)) };
+      });
     },
     toggleTask(id) {
       set((s) => ({

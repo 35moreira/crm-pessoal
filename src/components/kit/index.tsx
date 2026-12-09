@@ -102,11 +102,15 @@ export function Card({
   children,
   className = "",
 }: {
-  span?: 3 | 4 | 5 | 6 | 7 | 8 | 12;
+  span?: 3 | 4 | 5 | 6 | 7 | 8 | 9 | 12;
   children: ReactNode;
   className?: string;
 }) {
-  return <section className={`card c${span} ${className}`}>{children}</section>;
+  return (
+    <section className={`card ${className}`} style={{ gridColumn: `span ${span}` }}>
+      {children}
+    </section>
+  );
 }
 
 export function ListItem({
