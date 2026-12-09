@@ -3,7 +3,7 @@ import { createJSONStorage, persist, type StateStorage } from "zustand/middlewar
 import { incomeForInvoice } from "@/lib/finance";
 import { newId } from "@/lib/ids";
 import { descendantIds } from "@/lib/notes";
-import { DATA_KEYS, emptyData, type AppData, type Collection, type DateKey, type ID, type ItemOf, type NewItem } from "@/lib/types";
+import { DATA_KEYS, emptyData, type AppData, type ClassSlot, type Subject, type Task, type Collection, type DateKey, type ID, type ItemOf, type NewItem } from "@/lib/types";
 import { idbStorage } from "./storage";
 
 export const STORE_KEY = "crm-idea";
@@ -28,6 +28,7 @@ export interface DomainActions {
   addGoalItem(goalId: ID, title: string): void;
   removeGoalItem(goalId: ID, itemId: ID): void;
   removeNote(id: ID): void;
+  importSchedule(p: { subjects: Subject[]; slots: ClassSlot[]; exams: Task[] }): void;
 }
 
 export type AppState = AppData & { hasHydrated: boolean; hydrateError: boolean } & Actions & DomainActions;
@@ -119,6 +120,14 @@ function domainActions(set: Set, get: Get): DomainActions {
     },
     removeGoalItem(goalId, itemId) {
       set((s) => ({ goals: s.goals.map((g) => (g.id === goalId ? { ...g, items: g.items.filter((i) => i.id !== itemId) } : g)) }));
+    },
+    importSchedule(p) {
+      set((s) => {
+        const key = (t: Task) => `${t.title}|${t.due}`;
+        const fresh = new Set(p.exams.map(key));
+        // tarefas de disciplinas antigas perdem a ligação (a UI lida com isso)
+        return { subjects: p.subjects, classSlots: p.slots, tasks: [...s.tasks.filter((t) => !fresh.has(key(t))), ...p.exams] };
+      });
     },
     removeNote(id) {
       set((s) => {

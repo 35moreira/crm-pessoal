@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { minutesToTime, timeToMinutes, weekdayOf } from "@/lib/dates";
-import type { ClassSlot, Weekday } from "@/lib/types";
+import { addDays, fromDateKey, minutesToTime, timeToMinutes, toDateKey } from "@/lib/dates";
+import { slotOn } from "@/lib/school";
+import type { ClassSlot, DateKey, Weekday } from "@/lib/types";
 import { useApp } from "@/store";
 import { SlotDialog, WEEKDAYS } from "./forms";
 
@@ -10,21 +11,23 @@ const START = 8 * 60;
 const END = 19 * 60;
 const PX = 1; // px por minuto
 
-export function Timetable({ now }: { now: Date }) {
+// uma semana concreta, de segunda a sábado: as aulas com data só aparecem na sua semana
+export function Timetable({ now, weekStart }: { now: Date; weekStart: DateKey }) {
   const slots = useApp((s) => s.classSlots);
   const subjects = useApp((s) => s.subjects);
   const [dlg, setDlg] = useState<{ slot?: ClassSlot; preset?: { weekday: Weekday; start: string } } | null>(null);
-  const today = weekdayOf(now);
+  const todayKey = toDateKey(now);
+  const days = Array.from({ length: 6 }, (_, i) => addDays(weekStart, i));
   const nowMin = now.getHours() * 60 + now.getMinutes();
   const hours = Array.from({ length: (END - START) / 60 + 1 }, (_, i) => START + i * 60);
 
   return (
     <div className="wide">
-      <div style={{ display: "grid", gridTemplateColumns: "48px repeat(5, 1fr)", gap: 8 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "48px repeat(6, minmax(0, 1fr))", gap: 8 }}>
         <div />
-        {WEEKDAYS.slice(0, 5).map((d, i) => (
-          <div key={d} style={{ fontSize: 13, color: i === today ? "var(--ink)" : "var(--ink-3)", fontWeight: i === today ? 500 : 400, paddingBottom: 8 }}>
-            {d}
+        {days.map((d, i) => (
+          <div key={d} style={{ fontSize: 13, color: d === todayKey ? "var(--ink)" : "var(--ink-3)", fontWeight: d === todayKey ? 500 : 400, paddingBottom: 8 }}>
+            {WEEKDAYS[i]} <span style={{ color: "var(--ink-faint)", fontWeight: 400 }}>{fromDateKey(d).getDate()}</span>
           </div>
         ))}
         <div style={{ position: "relative", height: (END - START) * PX }}>
@@ -34,9 +37,9 @@ export function Timetable({ now }: { now: Date }) {
             </span>
           ))}
         </div>
-        {[0, 1, 2, 3, 4].map((wd) => (
+        {days.map((day, wd) => (
           <div
-            key={wd}
+            key={day}
             role="button"
             tabIndex={-1}
             aria-label={`Nova aula ${WEEKDAYS[wd]}`}
@@ -49,16 +52,16 @@ export function Timetable({ now }: { now: Date }) {
               position: "relative",
               height: (END - START) * PX,
               borderRadius: 12,
-              background: wd === today ? "var(--raised)" : "transparent",
+              background: day === todayKey ? "var(--raised)" : "transparent",
               backgroundImage: "repeating-linear-gradient(to bottom, var(--line) 0 1px, transparent 1px 60px)",
               cursor: "copy",
             }}
           >
-            {wd === today && nowMin >= START && nowMin <= END && (
+            {day === todayKey && nowMin >= START && nowMin <= END && (
               <div style={{ position: "absolute", left: 0, right: 0, top: (nowMin - START) * PX, height: 2, background: "var(--red)", zIndex: 2 }} />
             )}
             {slots
-              .filter((s) => s.weekday === wd)
+              .filter((s) => slotOn(s, day))
               .map((s) => {
                 const sub = subjects.find((x) => x.id === s.subjectId);
                 const top = (timeToMinutes(s.start) - START) * PX;
@@ -91,6 +94,7 @@ export function Timetable({ now }: { now: Date }) {
                     <span style={{ fontSize: 12, lineHeight: "16px", color: "rgba(34,37,39,.68)" }}>
                       {s.start} – {s.end}
                       {s.room ? ` · ${s.room}` : ""}
+                      {s.teacher ? ` · ${s.teacher}` : ""}
                     </span>
                   </button>
                 );

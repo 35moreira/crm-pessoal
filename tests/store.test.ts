@@ -95,3 +95,17 @@ describe("vários separadores", () => {
     expect(sent).toBe(before + 1);
   });
 });
+
+describe("importar o meu horário", () => {
+  it("substitui disciplinas e aulas e não duplica exames", async () => {
+    const s = createAppStore();
+    await s.persist.rehydrate();
+    s.getState().resetAll();
+    s.getState().add("subjects", { name: "Velha", color: "#fff" });
+    const { mySchedule } = await import("@/lib/my-schedule");
+    s.getState().importSchedule(mySchedule());
+    s.getState().importSchedule(mySchedule());
+    expect(s.getState().subjects.map((x) => x.name)).not.toContain("Velha");
+    expect(s.getState().tasks.filter((t) => t.title.startsWith("Exame"))).toHaveLength(6);
+  });
+});

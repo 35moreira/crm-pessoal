@@ -1,4 +1,5 @@
-import { addDays, fromDateKey, weekdayOf } from "./dates";
+import { slotOn } from "./school";
+import { addDays } from "./dates";
 import type { AppData, DateKey, ID, Time } from "./types";
 
 export type CalItem = {
@@ -16,9 +17,8 @@ export function calendarItems(data: AppData, from: DateKey, to: DateKey): CalIte
   const out: CalItem[] = [];
   const inRange = (d?: string) => !!d && d >= from && d <= to;
   for (let d = from; d <= to; d = addDays(d, 1)) {
-    const wd = weekdayOf(fromDateKey(d));
     for (const s of data.classSlots) {
-      if (s.weekday !== wd) continue;
+      if (!slotOn(s, d)) continue;
       const sub = data.subjects.find((x) => x.id === s.subjectId);
       out.push({ kind: "aula", id: s.id, date: d, time: s.start, endTime: s.end, title: sub?.name ?? "Aula", color: sub?.color });
     }

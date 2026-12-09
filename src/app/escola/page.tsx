@@ -1,7 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Plus } from "lucide-react";
+import { CalendarArrowDown, ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import { toast } from "sonner";
+import { ConfirmDialog } from "@/components/dialogs";
+import { addDays, fromDateKey, startOfWeekKey, toDateKey } from "@/lib/dates";
+import { mySchedule } from "@/lib/my-schedule";
 import { Btn, Card, CardHeader, EmptyState, IconButton, ListItem, PageHead, StatusPill } from "@/components/kit";
 import { SubjectDialog } from "@/features/school/forms";
 import { Timetable } from "@/features/school/timetable";
@@ -11,7 +15,7 @@ import { currentAndNext } from "@/lib/school";
 import { compareTasks } from "@/lib/tasks";
 import { useNow } from "@/lib/use-now";
 import type { Subject } from "@/lib/types";
-import { useApp } from "@/store";
+import { actions, useApp } from "@/store";
 
 export default function EscolaPage() {
   const now = useNow();
@@ -20,6 +24,9 @@ export default function EscolaPage() {
   const tasks = useApp((s) => s.tasks);
   const [subjectDlg, setSubjectDlg] = useState<{ subject?: Subject } | null>(null);
   const [taskPreset, setTaskPreset] = useState<TaskDraft | null>(null);
+  const [weekStart, setWeekStart] = useState(() => startOfWeekKey(toDateKey(now)));
+  const [importing, setImporting] = useState(false);
+  const fmt = (k: string) => fromDateKey(k).toLocaleDateString("pt-PT", { day: "numeric", month: "short" }).replace(".", "");
   const { current, next } = currentAndNext(slots, now);
   const nameOf = (id?: string) => subjects.find((s) => s.id === id)?.name;
   const deadlines = tasks.filter((t) => t.area === "escola" && t.kind !== "tarefa" && !t.done).sort(compareTasks);
@@ -42,8 +49,19 @@ export default function EscolaPage() {
       />
       <div className="mc-grid">
         <Card span={8}>
-          <CardHeader title="Horário" meta="clica num espaço vazio para criar uma aula" />
-          <Timetable now={now} />
+          <CardHeader
+            title="Horário"
+            meta={`${fmt(weekStart)} – ${fmt(addDays(weekStart, 5))}`}
+            action={
+              <div style={{ display: "flex", gap: 8 }}>
+                {!slots.some((s) => s.date) && <IconButton icon={CalendarArrowDown} label="Importar o meu horário do 1.º semestre" onClick={() => setImporting(true)} />}
+                <IconButton icon={ChevronLeft} label="Semana anterior" onClick={() => setWeekStart((w) => addDays(w, -7))} />
+                <Btn onClick={() => setWeekStart(startOfWeekKey(toDateKey(now)))}>Hoje</Btn>
+                <IconButton icon={ChevronRight} label="Semana seguinte" onClick={() => setWeekStart((w) => addDays(w, 7))} />
+              </div>
+            }
+          />
+          <Timetable now={now} weekStart={weekStart} />
         </Card>
         <div className="c4" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <section className="card">
@@ -79,6 +97,17 @@ export default function EscolaPage() {
           </section>
         </div>
       </div>
+      <ConfirmDialog
+        open={importing}
+        onOpenChange={setImporting}
+        title="Importar o teu horário?"
+        description="Troca as disciplinas e aulas atuais pelas 8 UCs do 1.º semestre (dez – fev) e junta os 6 exames de março às tarefas."
+        confirmLabel="Importar"
+        onConfirm={() => {
+          actions().importSchedule(mySchedule());
+          toast.success("Horário importado");
+        }}
+      />
       {subjectDlg && <SubjectDialog open onOpenChange={(o) => !o && setSubjectDlg(null)} subject={subjectDlg.subject} />}
       <TaskDialog open={taskPreset !== null} onOpenChange={(o) => !o && setTaskPreset(null)} preset={taskPreset ?? undefined} />
     </>

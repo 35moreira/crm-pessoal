@@ -23,6 +23,9 @@ export interface ClassSlot extends Base {
   start: Time;
   end: Time;
   room?: string;
+  /** só neste dia; sem data repete todas as semanas no `weekday` */
+  date?: DateKey;
+  teacher?: string;
 }
 
 export type Area = "escola" | "clientes" | "pessoal";
