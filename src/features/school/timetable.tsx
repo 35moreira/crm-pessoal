@@ -19,7 +19,7 @@ export function Timetable({ now }: { now: Date }) {
   const hours = Array.from({ length: (END - START) / 60 + 1 }, (_, i) => START + i * 60);
 
   return (
-    <>
+    <div className="wide">
       <div style={{ display: "grid", gridTemplateColumns: "48px repeat(5, 1fr)", gap: 8 }}>
         <div />
         {WEEKDAYS.slice(0, 5).map((d, i) => (
@@ -99,6 +99,6 @@ export function Timetable({ now }: { now: Date }) {
         ))}
       </div>
       {dlg && <SlotDialog open onOpenChange={(o) => !o && setDlg(null)} slot={dlg.slot} preset={dlg.preset} />}
-    </>
+    </div>
   );
 }

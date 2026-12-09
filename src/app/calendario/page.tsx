@@ -109,7 +109,7 @@ export default function CalendarioPage() {
               </span>
             ))}
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: 4 }}>
+          <div className="wide" style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: 4 }}>
             {DAYS.map((d) => (
               <div key={d} style={{ fontSize: 12, color: "var(--ink-3)", padding: "0 8px 8px" }}>
                 {d}

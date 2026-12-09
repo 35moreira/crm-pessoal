@@ -103,7 +103,7 @@ function Notas() {
                 <IconButton icon={FilePlus} label="Nova subpágina" onClick={() => pick(newNote(active.id))} />
                 <IconButton icon={Trash2} label="Apagar página" onClick={() => setConfirm(true)} />
               </div>
-              <div style={{ margin: "0 -54px", minHeight: 420 }}>
+              <div className="note-body" style={{ minHeight: 420 }}>
                 <NoteEditor key={active.id} note={active} />
               </div>
             </>

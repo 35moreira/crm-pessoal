@@ -44,7 +44,7 @@ export default function HabitosPage() {
                 const s = streaks(h, logs, today);
                 const due = isDue(h, today);
                 return (
-                  <div className="item" key={h.id} style={{ gap: 16 }}>
+                  <div className="item habit-row" key={h.id} style={{ gap: 16 }}>
                     {due ? (
                       <Check checked={doneSet.has(`${h.id}|${today}`)} onChange={() => actions().toggleHabit(h.id, today)} label={`Marcar ${h.name} hoje`} />
                     ) : (
@@ -54,7 +54,7 @@ export default function HabitosPage() {
                       <span className="t">{h.name}</span>
                       <span className="s">{due ? "conta hoje" : "hoje não conta"}</span>
                     </button>
-                    <div style={{ display: "grid", gridTemplateColumns: `repeat(${WEEKS * 7}, 14px)`, gap: 4 }}>
+                    <div className="habit-grid" style={{ display: "grid", gridTemplateColumns: `repeat(${WEEKS * 7}, 14px)`, gap: 4 }}>
                       {days.map((d) => {
                         const on = doneSet.has(`${h.id}|${d}`);
                         const applies = isDue(h, d);

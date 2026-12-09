@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Plus, Search } from "lucide-react";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { CommandPalette } from "./command-palette";
 import { HydrationGate } from "./hydration-gate";
 
@@ -25,6 +25,10 @@ export function openPalette() {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const path = usePathname();
+  // no telemóvel a nav desliza: mantém a secção atual à vista
+  useEffect(() => {
+    document.querySelector(".tab[aria-current]")?.scrollIntoView({ inline: "nearest", block: "nearest" });
+  }, [path]);
   const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
   return (
     <div className="shell">
@@ -41,9 +45,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           ))}
         </nav>
         <div className="actions">
-          <button type="button" className="btn btn-ghost" onClick={() => openPalette()}>
+          <button type="button" className="btn btn-ghost" aria-label="Pesquisar" onClick={() => openPalette()}>
             <Search className="size-4" strokeWidth={1.5} />
-            Pesquisar<span className="kbd">⌘K</span>
+            <span className="hide-sm">Pesquisar</span><span className="kbd hide-sm">⌘K</span>
           </button>
           <button type="button" className="btn btn-primary" onClick={() => openPalette()}>
             <Plus className="size-4" strokeWidth={1.5} />
