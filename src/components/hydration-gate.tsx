@@ -20,14 +20,18 @@ export function HydrationGate({ children }: { children: ReactNode }) {
     for (const t of s.tasks) if (t.subjectId && old.has(t.subjectId)) s.remove("tasks", t.id);
     s.importSchedule(mySchedule());
   }, [ready]);
-  // tira uma vez o que o exemplo antigo inventou para o calendário (tarefas, eventos, faturas)
+  // tira uma vez tudo o que o exemplo antigo inventou; o horário, os exames e a condução ficam
   useEffect(() => {
-    if (!ready || localStorage.getItem("mc:sem-inventados")) return;
+    if (!ready || localStorage.getItem("mc:sem-exemplos")) return;
     const s = appStore.getState();
     for (const t of s.tasks) if (INVENTED.tasks.includes(t.title)) s.remove("tasks", t.id);
     for (const e of s.events) if (INVENTED.events.includes(e.title)) s.remove("events", e.id);
     for (const i of s.invoices) if (INVENTED.invoices.includes(i.description)) s.removeInvoice(i.id);
-    localStorage.setItem("mc:sem-inventados", "1");
+    for (const t of s.transactions) if (t.note && INVENTED.transactions.includes(t.note)) s.remove("transactions", t.id);
+    for (const h of s.habits) if (INVENTED.habits.includes(h.name)) s.removeHabit(h.id);
+    for (const g of s.goals) if (INVENTED.goals.includes(g.title)) s.remove("goals", g.id);
+    for (const n of s.notes) if (INVENTED.notes.includes(n.title)) s.removeNote(n.id);
+    localStorage.setItem("mc:sem-exemplos", "1");
   }, [ready]);
   // horário importado antes das siglas: junta a sigla a cada UC
   useEffect(() => {

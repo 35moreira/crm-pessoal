@@ -1,13 +1,12 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Download, Shapes, Trash2, Upload, X } from "lucide-react";
+import { Download, Trash2, Upload, X } from "lucide-react";
 import { toast } from "sonner";
 import { Btn, Card, CardHeader, PageHead } from "@/components/kit";
 import { ConfirmDialog } from "@/components/dialogs";
 import { exportBackup, parseBackup } from "@/lib/backup";
 import { toDateKey } from "@/lib/dates";
-import { sampleData } from "@/lib/sample-data";
 import type { AppData } from "@/lib/types";
 import { actions, appStore, useApp } from "@/store";
 
@@ -63,10 +62,6 @@ export default function DefinicoesPage() {
             <Btn onClick={() => fileRef.current?.click()}>
               <Upload className="size-4" strokeWidth={1.5} />
               Importar
-            </Btn>
-            <Btn onClick={() => setPending(sampleData())}>
-              <Shapes className="size-4" strokeWidth={1.5} />
-              Carregar exemplo
             </Btn>
             <Btn onClick={() => setConfirmReset(true)}>
               <Trash2 className="size-4" strokeWidth={1.5} />
