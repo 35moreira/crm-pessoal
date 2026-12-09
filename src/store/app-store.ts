@@ -20,6 +20,11 @@ export interface DomainActions {
   toggleTask(id: ID): void;
   setInvoicePaid(id: ID, paid: boolean, today: DateKey): void;
   removeInvoice(id: ID): void;
+  toggleHabit(habitId: ID, date: DateKey): void;
+  removeHabit(id: ID): void;
+  toggleGoalItem(goalId: ID, itemId: ID): void;
+  addGoalItem(goalId: ID, title: string): void;
+  removeGoalItem(goalId: ID, itemId: ID): void;
 }
 
 export type AppState = AppData & { hasHydrated: boolean } & Actions & DomainActions;
@@ -75,6 +80,28 @@ function domainActions(set: Set, get: Get): DomainActions {
     },
     removeInvoice(id) {
       set((s) => ({ invoices: s.invoices.filter((i) => i.id !== id), transactions: s.transactions.filter((t) => t.invoiceId !== id) }));
+    },
+    toggleHabit(habitId, date) {
+      set((s) => {
+        const has = s.habitLogs.some((l) => l.habitId === habitId && l.date === date);
+        return {
+          habitLogs: has ? s.habitLogs.filter((l) => !(l.habitId === habitId && l.date === date)) : [...s.habitLogs, { habitId, date }],
+        };
+      });
+    },
+    removeHabit(id) {
+      set((s) => ({ habits: s.habits.filter((h) => h.id !== id), habitLogs: s.habitLogs.filter((l) => l.habitId !== id) }));
+    },
+    toggleGoalItem(goalId, itemId) {
+      set((s) => ({
+        goals: s.goals.map((g) => (g.id === goalId ? { ...g, items: g.items.map((i) => (i.id === itemId ? { ...i, done: !i.done } : i)) } : g)),
+      }));
+    },
+    addGoalItem(goalId, title) {
+      set((s) => ({ goals: s.goals.map((g) => (g.id === goalId ? { ...g, items: [...g.items, { id: newId(), title, done: false }] } : g)) }));
+    },
+    removeGoalItem(goalId, itemId) {
+      set((s) => ({ goals: s.goals.map((g) => (g.id === goalId ? { ...g, items: g.items.filter((i) => i.id !== itemId) } : g)) }));
     },
     toggleTask(id) {
       set((s) => ({
