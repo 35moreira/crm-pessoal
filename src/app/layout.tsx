@@ -12,7 +12,7 @@ const urbanist = Urbanist({
 });
 
 export const metadata: Metadata = {
-  title: "Mission Control",
+  title: "35Moreira",
   description: "ISTEC, dinheiro, tarefas, hábitos, goals e notas num só sítio",
 };
 

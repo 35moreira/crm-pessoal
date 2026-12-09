@@ -33,7 +33,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <header className="top">
         <Link href="/" className="brand">
           <span className="mark" aria-hidden />
-          Mission Control
+          35Moreira
         </Link>
         <nav className="tabs" aria-label="Secções">
           {NAV.map((n) => (
