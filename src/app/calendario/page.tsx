@@ -11,7 +11,7 @@ import { addDays, fromDateKey, startOfWeekKey, toDateKey } from "@/lib/dates";
 import { calendarItems, type CalItem } from "@/lib/calendar";
 import { useNow } from "@/lib/use-now";
 import type { AppData, CalEvent } from "@/lib/types";
-import { useApp } from "@/store";
+import { actions, useApp } from "@/store";
 
 const MONTHS = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 const DAYS = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"];
@@ -126,6 +126,10 @@ export default function CalendarioPage() {
               byDay={byDay}
               onOpen={open}
               onNew={(date, at) => setDlg({ date, at })}
+              onMove={(i, date, time) => {
+                if (i.kind === "evento") actions().update("events", i.id, { date, time });
+                else if (i.kind === "tarefa") actions().update("tasks", i.id, { due: date, dueTime: time });
+              }}
             />
           ) : (
           <div className="wide" style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: 4 }}>

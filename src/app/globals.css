@@ -266,6 +266,10 @@ textarea.input{height:auto;padding:10px 12px;min-height:80px}
 .nav-sheet-item[aria-current]{background:var(--raised);color:var(--ink);font-weight:500}
 .nav-sheet-item[aria-current] svg{color:var(--ink)}
 .nav-sheet-item[aria-current]::after{content:"";margin-left:auto;width:8px;height:8px;border-radius:50%;background:var(--yellow);box-shadow:inset 0 0 0 1px rgba(34,37,39,.12)}
+.rest-btn{height:28px;display:inline-flex;align-items:center;gap:6px;padding:0 10px;border-radius:8px;font-size:12px;color:var(--ink-3);box-shadow:inset 0 0 0 1px var(--line-strong);transition:background-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease)}
+.rest-btn:hover{color:var(--ink)}
+.rest-btn[aria-pressed=true]{background:var(--raised);color:var(--ink)}
+.rest-btn:focus-visible{outline:2px solid var(--line-strong);outline-offset:2px}
 .qa{display:flex;flex-direction:column;gap:12px}
 .qa-input{min-height:112px;line-height:24px;resize:vertical}
 .qa-list{display:flex;flex-direction:column;gap:2px;margin:0;padding:0;list-style:none}

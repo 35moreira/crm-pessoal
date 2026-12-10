@@ -19,6 +19,16 @@ describe("hábitos", () => {
   it("falhar um dia aplicável que não hoje volta a 0", () => {
     expect(streaks(weekdays, log("2026-12-03", "2026-12-04"), "2026-12-08").current).toBe(0);
   });
+  it("descanso não quebra nem soma à sequência", () => {
+    // hoje terça 8; feitos qui 3 e seg 7, descanso sex 4
+    const logs = [...log("2026-12-03", "2026-12-07"), { habitId: "h", date: "2026-12-04", rest: true as const }];
+    const r = streaks(weekdays, logs, "2026-12-08");
+    expect(r.current).toBe(2);
+    expect(r.best).toBe(2);
+  });
+  it("só descansos não fazem sequência", () => {
+    expect(streaks(weekdays, [{ habitId: "h", date: "2026-12-07", rest: true }], "2026-12-08")).toEqual({ current: 0, best: 0 });
+  });
   it("best é a maior sequência", () => {
     const r = streaks(weekdays, log("2026-11-23", "2026-11-24", "2026-11-25", "2026-11-26", "2026-12-07"), "2026-12-08");
     expect(r.best).toBe(4);

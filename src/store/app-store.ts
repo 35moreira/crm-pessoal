@@ -23,6 +23,8 @@ export interface DomainActions {
   updateInvoice(id: ID, patch: Partial<ItemOf<"invoices">>): void;
   removeInvoice(id: ID): void;
   toggleHabit(habitId: ID, date: DateKey): void;
+  /** feito, descanso ou nada num dia */
+  setHabitDay(habitId: ID, date: DateKey, state: "done" | "rest" | null): void;
   removeHabit(id: ID): void;
   toggleGoalItem(goalId: ID, itemId: ID): void;
   addGoalItem(goalId: ID, title: string): void;
@@ -64,7 +66,6 @@ function baseActions(set: Set): Actions {
 }
 
 /** Ações de domínio, acrescentadas por cada área. */
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 function domainActions(set: Set, get: Get): DomainActions {
   return {
     updateInvoice(id, patch) {
@@ -100,11 +101,15 @@ function domainActions(set: Set, get: Get): DomainActions {
       set((s) => ({ invoices: s.invoices.filter((i) => i.id !== id), transactions: s.transactions.filter((t) => t.invoiceId !== id) }));
     },
     toggleHabit(habitId, date) {
+      // feito passa a nada; nada ou descanso passa a feito
+      const log = get().habitLogs.find((l) => l.habitId === habitId && l.date === date);
+      get().setHabitDay(habitId, date, log && !log.rest ? null : "done");
+    },
+    setHabitDay(habitId, date, state) {
       set((s) => {
-        const has = s.habitLogs.some((l) => l.habitId === habitId && l.date === date);
-        return {
-          habitLogs: has ? s.habitLogs.filter((l) => !(l.habitId === habitId && l.date === date)) : [...s.habitLogs, { habitId, date }],
-        };
+        const rest = s.habitLogs.filter((l) => !(l.habitId === habitId && l.date === date));
+        if (!state) return { habitLogs: rest };
+        return { habitLogs: [...rest, state === "rest" ? { habitId, date, rest: true as const } : { habitId, date }] };
       });
     },
     removeHabit(id) {

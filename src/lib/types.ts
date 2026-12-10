@@ -72,6 +72,8 @@ export interface Habit extends Base {
 export interface HabitLog {
   habitId: ID;
   date: DateKey;
+  /** dia de descanso: não conta como feito, mas não quebra a sequência */
+  rest?: true;
 }
 
 export interface GoalItem {

@@ -71,8 +71,10 @@ export default function Inicio() {
   const cur = monthTotals(s.tx, month);
   const prev = monthTotals(s.tx, shiftMonth(month, -1));
   const pend = pendingInvoices(s.invoices, today);
-  const habitsToday = s.habits.filter((h) => isDue(h, today));
-  const doneSet = new Set(s.logs.filter((l) => l.date === today).map((l) => l.habitId));
+  // em descanso hoje não aparece como por fazer
+  const restToday = new Set(s.logs.filter((l) => l.date === today && l.rest).map((l) => l.habitId));
+  const habitsToday = s.habits.filter((h) => isDue(h, today) && !restToday.has(h.id));
+  const doneSet = new Set(s.logs.filter((l) => l.date === today && !l.rest).map((l) => l.habitId));
   const monthGoals = s.goals.filter((g) => g.period === "mes" && g.periodKey === month);
   const yearGoals = s.goals.filter((g) => g.period === "ano" && g.periodKey === yearKey(now));
   const nowMin = now.getHours() * 60 + now.getMinutes();
