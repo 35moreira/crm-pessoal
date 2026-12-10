@@ -31,11 +31,11 @@ import { AuthGate } from "@/features/auth/auth-gate";
 export const NAV = [
   { href: "/", label: "Início", icon: House },
   { href: "/ossis", label: "OSSIS", icon: Briefcase },
+  { href: "/calendario", label: "Calendário", icon: CalendarDays },
   { href: "/financas", label: "Finanças", icon: Wallet },
   { href: "/habitos", label: "Hábitos", icon: Repeat },
   { href: "/goals", label: "Goals", icon: Target },
   { href: "/tarefas", label: "Tarefas", icon: ListChecks },
-  { href: "/calendario", label: "Calendário", icon: CalendarDays },
   { href: "/notas", label: "Notas", icon: NotebookPen },
   { href: "/escola", label: "ISTEC", icon: GraduationCap },
   { href: "/definicoes", label: "Definições", icon: Settings },
@@ -55,8 +55,8 @@ const SHEET_GROUPS: { label: string; items: NavHref[] }[] = [
 const DOCK: { href: string; label: string; icon: LucideIcon }[] = [
   { href: "/", label: "Início", icon: House },
   { href: "/ossis", label: "OSSIS", icon: Briefcase },
+  { href: "/calendario", label: "Calendário", icon: CalendarDays },
   { href: "/financas", label: "Finanças", icon: Wallet },
-  { href: "/habitos", label: "Hábitos", icon: Repeat },
 ];
 
 export function openPalette() {
