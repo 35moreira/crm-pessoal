@@ -6,8 +6,6 @@ import { Btn } from "@/components/kit";
 import { describeWhen, parseQuickEvent } from "@/lib/quick-add";
 import { actions } from "@/store";
 
-const PLACEHOLDER = "ginásio amanhã às 18h\ndentista sexta 10h\njantar com a Ana sábado às 20h";
-
 /** Uma linha, um evento: escreve a agenda toda e adiciona de uma vez. */
 export function QuickAgenda({ autoFocus, onDone }: { autoFocus?: boolean; onDone?: () => void }) {
   const [text, setText] = useState("");
@@ -36,7 +34,6 @@ export function QuickAgenda({ autoFocus, onDone }: { autoFocus?: boolean; onDone
       <textarea
         className="input qa-input"
         aria-label="Agenda: um evento por linha"
-        placeholder={PLACEHOLDER}
         rows={4}
         autoFocus={autoFocus}
         value={text}

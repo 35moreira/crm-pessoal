@@ -2,7 +2,7 @@ import { addDays, fromDateKey, toDateKey, weekdayOf } from "./dates";
 import type { DateKey, Time } from "./types";
 
 /** Evento lido de uma frase como "ginásio amanhã às 18h". */
-export type QuickEvent = { title: string; date: DateKey; time?: Time };
+export type QuickEvent = { title: string; date: DateKey; time?: Time; endTime?: Time };
 
 const WEEKDAYS = ["segunda", "terca", "quarta", "quinta", "sexta", "sabado", "domingo"];
 const MONTHS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
@@ -68,7 +68,7 @@ const DATE_RULES: Rule[] = [
 ];
 
 const PERIOD = `(?:\\s+(?:da|de)\\s+(manha|tarde|noite|madrugada))?`;
-const END = `(?:\\s*(?:-|ate|as|a)\\s*\\d{1,2}(?:h\\d{0,2}|:\\d{2})?\\b)?`; // fim de "das 15h às 16h": o evento só guarda o início
+const END = `(?:\\s*(?:-|ate|as|a)\\s*(\\d{1,2})(?:h(\\d{2})?|:(\\d{2}))?\\b)?`; // fim de "das 15h às 16h" e "13:00-16:00"
 const TIME_RES = [
   // "18h", "18h30", "18:30", "às 18h"
   new RegExp(`(?:\\b(?:das|pelas|pela|as|a)\\s+)?\\b(\\d{1,2})(?:h(\\d{2})?|:(\\d{2}))(?![\\d/])(?:\\s+e\\s+(meia))?${PERIOD}${END}`),
@@ -85,6 +85,18 @@ function readTime(m: RegExpExecArray): Time | undefined {
   if (period === "noite" && h === 24) h = 0;
   if (h > 23 || min > 59) return undefined;
   return `${pad(h)}:${pad(min)}`;
+}
+
+/** Hora de fim ("às 16h", "-16:00"), só se vier depois do início ("das 11h às 2" passa a 14:00). */
+function readEnd(m: RegExpExecArray, start: Time): Time | undefined {
+  if (m[6] === undefined) return undefined;
+  const min = Number(m[7] ?? m[8] ?? 0);
+  if (min > 59) return undefined;
+  for (const h of [Number(m[6]), Number(m[6]) + 12]) {
+    const t = `${pad(h)}:${pad(min)}`;
+    if (h <= 23 && t > start) return t;
+  }
+  return undefined;
 }
 
 // palavras de ligação que ficam soltas nas pontas depois de tirar a data e a hora
@@ -115,11 +127,13 @@ export function parseQuickEvent(text: string, now: Date = new Date()): QuickEven
   }
 
   let time: Time | undefined;
+  let endTime: Time | undefined;
   for (const re of TIME_RES) {
     const m = re.exec(folded);
     const t = m && readTime(m);
     if (m && t) {
       time = t;
+      endTime = readEnd(m, t);
       take(m);
       break;
     }
@@ -144,13 +158,13 @@ export function parseQuickEvent(text: string, now: Date = new Date()): QuickEven
   title = words.join(" ");
   if (!title) return undefined;
 
-  return { title: title[0].toUpperCase() + title.slice(1), date: date ?? today, ...(time ? { time } : {}) };
+  return { title: title[0].toUpperCase() + title.slice(1), date: date ?? today, ...(time ? { time } : {}), ...(endTime ? { endTime } : {}) };
 }
 
 const DAY_SHORT = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"];
 
-/** "hoje · 18:00", "amanhã", "sex, 12 dez · 10:00". */
-export function describeWhen(ev: Pick<QuickEvent, "date" | "time">, now: Date = new Date()): string {
+/** "hoje · 18:00", "amanhã", "sex, 12 dez · 10:00–12:00". */
+export function describeWhen(ev: Pick<QuickEvent, "date" | "time" | "endTime">, now: Date = new Date()): string {
   const today = toDateKey(now);
   const day =
     ev.date === today
@@ -158,5 +172,5 @@ export function describeWhen(ev: Pick<QuickEvent, "date" | "time">, now: Date = 
       : ev.date === addDays(today, 1)
         ? "amanhã"
         : `${DAY_SHORT[weekdayOf(fromDateKey(ev.date))]}, ${Number(ev.date.slice(8))} ${MONTHS[Number(ev.date.slice(5, 7)) - 1]}`;
-  return ev.time ? `${day} · ${ev.time}` : day;
+  return ev.time ? `${day} · ${ev.time}${ev.endTime ? `–${ev.endTime}` : ""}` : day;
 }

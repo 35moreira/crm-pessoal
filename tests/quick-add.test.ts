@@ -31,8 +31,14 @@ describe("parseQuickEvent", () => {
     expect(p("café às 3 da tarde")?.time).toBe("15:00");
     expect(p("café às 3 e meia da tarde")?.time).toBe("15:30");
     expect(p("almoço ao meio-dia")?.time).toBe("12:00");
-    expect(p("call das 15h às 16h")).toEqual({ title: "Call", date: "2026-12-09", time: "15:00" });
+    expect(p("call das 15h às 16h")).toEqual({ title: "Call", date: "2026-12-09", time: "15:00", endTime: "16:00" });
     expect(p("treino 7h da manhã")?.time).toBe("07:00");
+  });
+
+  it("intervalo de horas", () => {
+    expect(p("ossis amanha 13:00-16:00")).toEqual({ title: "Ossis", date: "2026-12-10", time: "13:00", endTime: "16:00" });
+    expect(p("reunião sexta 10h - 12h30")).toEqual({ title: "Reunião", date: "2026-12-11", time: "10:00", endTime: "12:30" });
+    expect(p("turno 22h-2h")?.endTime).toBeUndefined();
   });
 
   it("sem data nem hora não é evento", () => {
@@ -51,5 +57,6 @@ describe("describeWhen", () => {
     expect(describeWhen({ date: "2026-12-09", time: "18:00" }, now)).toBe("hoje · 18:00");
     expect(describeWhen({ date: "2026-12-10" }, now)).toBe("amanhã");
     expect(describeWhen({ date: "2026-12-11", time: "10:00" }, now)).toBe("sex, 11 dez · 10:00");
+    expect(describeWhen({ date: "2026-12-10", time: "13:00", endTime: "16:00" }, now)).toBe("amanhã · 13:00–16:00");
   });
 });

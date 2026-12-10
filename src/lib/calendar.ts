@@ -26,6 +26,6 @@ export function calendarItems(data: AppData, from: DateKey, to: DateKey): CalIte
   for (const t of data.tasks) if (inRange(t.due)) out.push({ kind: "tarefa", id: t.id, date: t.due!, time: t.dueTime, title: t.title, done: t.done });
   for (const i of data.invoices)
     if (i.status === "pendente" && inRange(i.dueDate)) out.push({ kind: "fatura", id: i.id, date: i.dueDate, title: i.client });
-  for (const e of data.events) if (inRange(e.date)) out.push({ kind: "evento", id: e.id, date: e.date, time: e.time, title: e.title });
+  for (const e of data.events) if (inRange(e.date)) out.push({ kind: "evento", id: e.id, date: e.date, time: e.time, endTime: e.endTime, title: e.title });
   return out.sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? "99").localeCompare(b.time ?? "99"));
 }

@@ -95,6 +95,7 @@ export interface CalEvent extends Base {
   title: string;
   date: DateKey;
   time?: Time;
+  endTime?: Time;
 }
 
 export interface NotePage extends Base {

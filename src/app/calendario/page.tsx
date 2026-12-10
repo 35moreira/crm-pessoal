@@ -7,7 +7,7 @@ import { Btn, Card, CardHeader, Dot, IconButton, PageHead, Seg, type DotTone } f
 import { EventDialog } from "@/features/calendar/event-dialog";
 import { QuickAgenda } from "@/features/calendar/quick-agenda";
 import { WeekGrid } from "@/features/calendar/week-grid";
-import { addDays, fromDateKey, startOfWeekKey, toDateKey } from "@/lib/dates";
+import { addDays, fromDateKey, minutesToTime, startOfWeekKey, timeToMinutes, toDateKey } from "@/lib/dates";
 import { calendarItems, type CalItem } from "@/lib/calendar";
 import { useNow } from "@/lib/use-now";
 import type { AppData, CalEvent } from "@/lib/types";
@@ -127,9 +127,14 @@ export default function CalendarioPage() {
               onOpen={open}
               onNew={(date, at) => setDlg({ date, at })}
               onMove={(i, date, time) => {
-                if (i.kind === "evento") actions().update("events", i.id, { date, time });
+                if (i.kind === "evento") {
+                  // o fim acompanha o início, a duração mantém-se
+                  const endTime = i.endTime && i.time ? minutesToTime(Math.min(timeToMinutes(time) + timeToMinutes(i.endTime) - timeToMinutes(i.time), 23 * 60 + 59)) : undefined;
+                  actions().update("events", i.id, { date, time, endTime });
+                }
                 else if (i.kind === "tarefa") actions().update("tasks", i.id, { due: date, dueTime: time });
               }}
+              onResize={(i, endTime) => i.kind === "evento" && actions().update("events", i.id, { endTime })}
             />
           ) : (
           <div className="wide" style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: 4 }}>

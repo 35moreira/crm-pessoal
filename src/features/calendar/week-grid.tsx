@@ -14,7 +14,8 @@ const SPAN: Record<CalItem["kind"], number> = { aula: 60, evento: 60, tarefa: 30
 const SNAP = 15; // arrastar encaixa de 15 em 15 minutos
 const movable = (i: CalItem) => i.kind === "evento" || i.kind === "tarefa"; // aulas vêm do horário semanal: não se arrastam
 
-type Drag = { item: CalItem; x: number; y: number; grab: number; len: number; moved: boolean; day: number; min: number };
+// move: muda dia e hora; resize: puxa o fundo e muda só a hora de fim
+type Drag = { mode: "move" | "resize"; item: CalItem; x: number; y: number; grab: number; len: number; moved: boolean; day: number; min: number };
 
 type Placed = { item: CalItem; start: number; end: number; lane: number; lanes: number; depth: number };
 
@@ -58,6 +59,7 @@ export function WeekGrid({
   onOpen,
   onNew,
   onMove,
+  onResize,
 }: {
   days: DateKey[];
   today: DateKey;
@@ -66,6 +68,7 @@ export function WeekGrid({
   onOpen: (i: CalItem) => void;
   onNew: (d: DateKey, time?: string) => void;
   onMove?: (i: CalItem, date: DateKey, time: string) => void;
+  onResize?: (i: CalItem, endTime: string) => void;
 }) {
   const cols$ = useRef<(HTMLDivElement | null)[]>([]);
   const [drag, setDrag] = useState<Drag | null>(null);
@@ -83,12 +86,25 @@ export function WeekGrid({
     if (!onMove || !movable(i) || e.pointerType === "touch" || e.button !== 0) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     const grab = (e.clientY - e.currentTarget.getBoundingClientRect().top) / PX;
-    setDrag({ item: i, x: e.clientX, y: e.clientY, grab, len: end - start, moved: false, day, min: start });
+    setDrag({ mode: "move", item: i, x: e.clientX, y: e.clientY, grab, len: end - start, moved: false, day, min: start });
+  };
+  const startResize = (e: ReactPointerEvent<HTMLSpanElement>, i: CalItem, day: number, start: number, end: number) => {
+    e.stopPropagation(); // não começa também a mover
+    if (!onResize || e.pointerType === "touch" || e.button !== 0) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setDrag({ mode: "resize", item: i, x: e.clientX, y: e.clientY, grab: 0, len: end - start, moved: false, day, min: start });
   };
   const moveDrag = (e: ReactPointerEvent) => {
     if (!drag) return;
     const moved = drag.moved || Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 4;
     if (!moved) return;
+    if (drag.mode === "resize") {
+      const top = cols$.current[drag.day]!.getBoundingClientRect().top;
+      const end = Math.round((START + (e.clientY - top) / PX) / SNAP) * SNAP;
+      const len = Math.max(SNAP, Math.min(24 * 60 - 1, end) - drag.min);
+      if (moved !== drag.moved || len !== drag.len) setDrag({ ...drag, moved, len });
+      return;
+    }
     // coluna debaixo do rato (ou a mais próxima, se estiver entre colunas)
     let day = drag.day;
     let best = Infinity;
@@ -112,8 +128,13 @@ export function WeekGrid({
       // o clique que o browser dispara logo a seguir ao largar não abre o evento; se não disparar, o sinal apaga-se sozinho
       dragged.current = true;
       setTimeout(() => (dragged.current = false), 0);
-      const time = minutesToTime(drag.min);
-      if (days[drag.day] !== drag.item.date || time !== drag.item.time) onMove!(drag.item, days[drag.day], time);
+      if (drag.mode === "resize") {
+        const endTime = minutesToTime(drag.min + drag.len);
+        if (endTime !== drag.item.endTime) onResize!(drag.item, endTime);
+      } else {
+        const time = minutesToTime(drag.min);
+        if (days[drag.day] !== drag.item.date || time !== drag.item.time) onMove!(drag.item, days[drag.day], time);
+      }
     }
     setDrag(null);
   };
@@ -271,6 +292,13 @@ export function WeekGrid({
                     {i.time}
                     {i.endTime ? ` – ${i.endTime}` : ""}
                   </span>
+                  {onResize && i.kind === "evento" && (
+                    <span
+                      aria-hidden
+                      onPointerDown={(e) => startResize(e, i, di, start, end)}
+                      style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 8, cursor: "ns-resize" }}
+                    />
+                  )}
                 </button>
               );
             })}
@@ -298,7 +326,7 @@ export function WeekGrid({
               >
                 <span style={{ fontWeight: 500, fontSize: 13, lineHeight: "16px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{drag.item.title}</span>
                 <span style={{ fontSize: 12, lineHeight: "16px", whiteSpace: "nowrap", color: "var(--ink-2)", fontVariantNumeric: "tabular-nums" }}>
-                  {DAYS[di]} {minutesToTime(drag.min)}
+                  {drag.mode === "resize" ? `${minutesToTime(drag.min)} – ${minutesToTime(drag.min + drag.len)}` : `${DAYS[di]} ${minutesToTime(drag.min)}`}
                 </span>
               </div>
             )}
