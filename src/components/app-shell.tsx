@@ -26,6 +26,7 @@ import { Separator } from "@/components/ui/separator";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { CommandPalette } from "./command-palette";
 import { HydrationGate } from "./hydration-gate";
+import { AuthGate } from "@/features/auth/auth-gate";
 
 export const NAV = [
   { href: "/", label: "Início", icon: House },
@@ -149,10 +150,12 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Sheet>
       </div>
       <main>
-        <HydrationGate>
-          {children}
-          <CommandPalette />
-        </HydrationGate>
+        <AuthGate>
+          <HydrationGate>
+            {children}
+            <CommandPalette />
+          </HydrationGate>
+        </AuthGate>
       </main>
     </div>
   );

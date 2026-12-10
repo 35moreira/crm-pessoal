@@ -1,0 +1,2 @@
+# backups exportados da app (dados pessoais): nunca vão no deploy
+crm-idea-*.json
