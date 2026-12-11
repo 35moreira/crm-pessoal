@@ -1,17 +1,18 @@
 "use client";
 
-import { useState } from "react";
-import { ArrowUpRight, Plus } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ArrowUpRight } from "lucide-react";
 import { BigNumber, Card, CardHeader, Check, Dot, EmptyState, GradientCard, IconButton, ListItem, ProgressBar, StatusPill } from "@/components/kit";
 import { DueBadge } from "@/features/tasks/due-badge";
-import { TaskDialog } from "@/features/tasks/task-form";
 import { taskDot } from "@/features/tasks/task-row";
-import { addDays, daysBetween, fromDateKey, monthKey, shiftMonth, timeToMinutes, toDateKey, toTime, yearKey } from "@/lib/dates";
+import { eventEnd, eventNowAndNext } from "@/lib/agenda";
+import { addDays, daysBetween, fromDateKey, minutesToTime, monthKey, shiftMonth, timeToMinutes, toDateKey, toTime, yearKey } from "@/lib/dates";
 import { monthTotals, pendingInvoices } from "@/lib/finance";
 import { goalProgress } from "@/lib/goals";
 import { isDue, streaks } from "@/lib/habits";
 import { formatEUR } from "@/lib/money";
-import { currentAndNext } from "@/lib/school";
+import { blocksToText } from "@/lib/notes";
+import { quoteOfDay } from "@/lib/quotes";
 import { bucketTasks } from "@/lib/tasks";
 import { useNow } from "@/lib/use-now";
 import type { Goal } from "@/lib/types";
@@ -39,34 +40,37 @@ function GoalRows({ goals }: { goals: Goal[] }) {
 
 export default function Inicio() {
   const now = useNow();
+  const router = useRouter();
   const today = toDateKey(now);
-  const [newTask, setNewTask] = useState(false);
   const s = {
-    subjects: useApp((x) => x.subjects),
-    slots: useApp((x) => x.classSlots),
+    events: useApp((x) => x.events),
     tasks: useApp((x) => x.tasks),
     tx: useApp((x) => x.transactions),
     invoices: useApp((x) => x.invoices),
     habits: useApp((x) => x.habits),
     logs: useApp((x) => x.habitLogs),
     goals: useApp((x) => x.goals),
+    notes: useApp((x) => x.notes),
   };
 
-  const sub = (id?: string) => s.subjects.find((x) => x.id === id);
-  const { current, next } = currentAndNext(s.slots, now);
+  const { current, next } = eventNowAndNext(s.events, now);
+  const laterToday = s.events.filter((e) => e.date === today && e.time && timeToMinutes(e.time) > now.getHours() * 60 + now.getMinutes()).length;
   const b = bucketTasks(s.tasks, now);
   const reminders = [...b.overdue, ...b.today.filter((t) => t.dueTime)];
   const doneToday = s.tasks.filter((t) => t.done && t.doneAt && toDateKey(new Date(t.doneAt)) === today);
-  const todayList = [...b.today.filter((t) => !t.dueTime), ...doneToday.filter((t) => !t.dueTime)];
-  const horizon = addDays(today, 14);
-  const deadlines = [
-    ...s.tasks
-      .filter((t) => !t.done && t.area === "escola" && t.kind !== "tarefa" && t.due && t.due >= today && t.due <= horizon)
-      .map((t) => ({ id: t.id, title: t.title, sub: `${t.kind === "teste" ? "Teste" : "Trabalho"}${sub(t.subjectId) ? ` · ${sub(t.subjectId)!.name}` : ""}`, date: t.due!, tone: "blue" as const })),
-    ...s.invoices
-      .filter((i) => i.status === "pendente" && i.dueDate <= horizon)
-      .map((i) => ({ id: i.id, title: `Fatura · ${i.client}`, sub: formatEUR(i.amountCents), date: i.dueDate, tone: i.dueDate < today ? ("red" as const) : ("yellow" as const) })),
-  ].sort((a, c) => a.date.localeCompare(c.date));
+  // atividade: hábitos cumpridos + tarefas feitas, por dia, nos últimos 7 dias
+  const week = Array.from({ length: 7 }, (_, i) => {
+    const date = addDays(today, i - 6);
+    const habits = s.logs.filter((l) => l.date === date && !l.rest).length;
+    const tasks = s.tasks.filter((t) => t.done && t.doneAt && toDateKey(new Date(t.doneAt)) === date).length;
+    return { date, n: habits + tasks };
+  });
+  const weekMax = Math.max(1, ...week.map((d) => d.n));
+  const recentNotes = [...s.notes].sort((a, c) => c.updatedAt.localeCompare(a.updatedAt)).slice(0, 5);
+  const noteWhen = (iso: string) => {
+    const n = daysBetween(toDateKey(new Date(iso)), today);
+    return n === 0 ? "hoje" : n === 1 ? "ontem" : n < 7 ? `há ${n} dias` : new Date(iso).toLocaleDateString("pt-PT", { day: "2-digit", month: "2-digit" });
+  };
   const month = monthKey(now);
   const cur = monthTotals(s.tx, month);
   const prev = monthTotals(s.tx, shiftMonth(month, -1));
@@ -100,15 +104,15 @@ export default function Inicio() {
               <h2>Agora</h2>
               <span className="meta">{toTime(now)}</span>
             </div>
-            {open("/escola", "Abrir horário")}
+            {open("/calendario", "Abrir calendário")}
           </div>
           {current ? (
             <>
-              <div className="subject">{sub(current.subjectId)?.name ?? "Aula"}</div>
-              <div className="where">{[current.room && `Sala ${current.room}`, sub(current.subjectId)?.teacher].filter(Boolean).join(" · ")}</div>
+              <div className="subject">{current.title}</div>
+              <div className="where">até às {current.endTime ?? minutesToTime(eventEnd(current))}</div>
               {(() => {
-                const st = timeToMinutes(current.start);
-                const en = timeToMinutes(current.end);
+                const st = timeToMinutes(current.time!);
+                const en = eventEnd(current);
                 const pct = ((nowMin - st) / (en - st)) * 100;
                 return (
                   <div className="ruler" aria-label={`${nowMin - st} de ${en - st} minutos`}>
@@ -117,9 +121,9 @@ export default function Inicio() {
                       <b style={{ left: `${pct}%` }} />
                     </div>
                     <div className="marks">
-                      <span>{current.start}</span>
+                      <span>{current.time}</span>
                       <strong>faltam {en - nowMin} min</strong>
-                      <span>{current.end}</span>
+                      <span>{minutesToTime(en)}</span>
                     </div>
                   </div>
                 );
@@ -127,8 +131,10 @@ export default function Inicio() {
             </>
           ) : (
             <>
-              <div className="subject">Sem aula</div>
-              <div className="where">{s.slots.length ? "Tempo livre agora" : "Adiciona o teu horário no ISTEC"}</div>
+              <div className="subject">Livre</div>
+              <div className="where">
+                {s.events.length === 0 ? "Adiciona eventos ao calendário" : laterToday ? `Mais ${laterToday} ${laterToday === 1 ? "coisa" : "coisas"} hoje` : "Nada mais no calendário hoje"}
+              </div>
             </>
           )}
           {next && (
@@ -136,14 +142,9 @@ export default function Inicio() {
               <Dot tone="blue" />
               <div>
                 <div className="k">{next.date === today ? "A seguir" : daysBetween(today, next.date) === 1 ? "Amanhã" : WEEKDAY[fromDateKey(next.date).getDay()]}</div>
-                <div className="v">
-                  {sub(next.slot.subjectId)?.name}
-                  {next.slot.room ? ` · Sala ${next.slot.room}` : ""}
-                </div>
+                <div className="v">{next.title}</div>
               </div>
-              <span className="time">
-                {next.slot.start} – {next.slot.end}
-              </span>
+              <span className="time">{next.endTime ? `${next.time} – ${next.endTime}` : next.time}</span>
             </div>
           )}
         </GradientCard>
@@ -162,25 +163,17 @@ export default function Inicio() {
         </Card>
 
         <Card span={4}>
-          <CardHeader title="Próximos prazos" meta="14 dias" action={open("/calendario", "Abrir calendário")} />
-          {deadlines.length === 0 ? (
-            <EmptyState title="Nada nos próximos 14 dias" />
-          ) : (
-            <div className="list">
-              {deadlines.slice(0, 5).map((d) => {
-                const n = daysBetween(today, d.date);
-                return (
-                  <ListItem
-                    key={d.id}
-                    dot={d.tone}
-                    title={d.title}
-                    sub={d.sub}
-                    end={<span className={`end ${n <= 2 ? "now" : ""}`}>{n < 0 ? `há ${-n} dias` : n === 0 ? "hoje" : n === 1 ? "amanhã" : `${n} dias`}</span>}
-                  />
-                );
-              })}
-            </div>
-          )}
+          <CardHeader title="Atividade" meta="7 dias" action={open("/habitos", "Abrir hábitos")} />
+          <div className="activity" role="img" aria-label={week.map((d) => `${WEEKDAY[fromDateKey(d.date).getDay()]}: ${d.n}`).join(", ")}>
+            {week.map((d) => (
+              <div key={d.date} className={d.date === today ? "today" : undefined}>
+                <b>
+                  <i className={d.n ? undefined : "zero"} style={d.n ? { height: `${Math.max(8, (d.n / weekMax) * 100)}%` } : undefined} />
+                </b>
+                <span>{WEEKDAY[fromDateKey(d.date).getDay()][0]}</span>
+              </div>
+            ))}
+          </div>
         </Card>
 
         <Card span={8}>
@@ -236,20 +229,23 @@ export default function Inicio() {
         </Card>
 
         <Card span={7}>
-          <CardHeader title="Tarefas de hoje" meta={`${todayList.length}`} action={<IconButton icon={Plus} label="Nova tarefa" onClick={() => setNewTask(true)} />} />
-          {todayList.length === 0 ? (
-            <EmptyState title="Nada para hoje" action={<button type="button" className="btn btn-ghost" onClick={() => setNewTask(true)}>Nova tarefa</button>} />
+          <CardHeader title="Notas" meta={`${s.notes.length}`} action={open("/notas", "Abrir notas")} />
+          {recentNotes.length === 0 ? (
+            <EmptyState title="Sem notas" hint="Escreve a primeira em Notas" />
           ) : (
             <div className="list">
-              {todayList.map((t) => (
-                <ListItem
-                  key={t.id}
-                  lead={<Check checked={t.done} onChange={() => actions().toggleTask(t.id)} label={`Marcar ${t.title}`} />}
-                  title={t.title}
-                  done={t.done}
-                  end={t.done ? <StatusPill tone="done">Feito</StatusPill> : t.priority === "alta" ? <StatusPill tone="late">Prioridade</StatusPill> : undefined}
-                />
-              ))}
+              {recentNotes.map((n) => {
+                const text = blocksToText(n.content).trim();
+                return (
+                  <ListItem
+                    key={n.id}
+                    title={n.title || "Sem título"}
+                    sub={text ? (text.length > 80 ? `${text.slice(0, 80)}…` : text) : undefined}
+                    end={<span className="end">{noteWhen(n.updatedAt)}</span>}
+                    onClick={() => router.push(`/notas?id=${n.id}`)}
+                  />
+                );
+              })}
             </div>
           )}
         </Card>
@@ -271,8 +267,18 @@ export default function Inicio() {
             </>
           )}
         </Card>
+        {(() => {
+          const q = quoteOfDay(today);
+          return (
+            <Card span={12} className="quote">
+              <figure>
+                <blockquote>“{q.text}”</blockquote>
+                <figcaption>{q.author}</figcaption>
+              </figure>
+            </Card>
+          );
+        })()}
       </div>
-      <TaskDialog open={newTask} onOpenChange={setNewTask} preset={{ due: today }} />
     </>
   );
 }

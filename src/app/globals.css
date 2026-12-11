@@ -74,6 +74,8 @@ html.dark{
   --yellow-soft:#3A3421; --red-soft:#3B2420; --red-ink:#FF8E80; --blue-soft:#20263A;
   --shadow-card:0 1px 2px rgba(0,0,0,.24); --shadow-float:0 1px 2px rgba(0,0,0,.3);
   --on-ink:#141516; --ink-hover:#D4D2CE; --hover-soft:rgba(236,234,230,.06);
+  /* no escuro o acento amarelo passa a verde-água */
+  --yellow:#94D2BD; --orange:#6FB8A0;
 }
 html{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 ::selection{background:var(--yellow);color:var(--ink)}
@@ -184,6 +186,7 @@ h1.page .soft{color:var(--ink-faint)}
     radial-gradient(90% 60% at 90% 4%,rgba(255,255,255,.6),rgba(255,255,255,0) 70%),
     linear-gradient(170deg,#D7E1FE 0%,#E6E7EC 30%,#FFE171 68%,#FFC46B 100%);
   box-shadow:0 1px 2px rgba(34,37,39,.05),0 20px 40px -20px rgba(255,170,80,.0),inset 0 0 0 1px rgba(255,255,255,.5);animation:rise var(--t-enter) var(--ease) both}
+html.dark .agora{background:radial-gradient(90% 60% at 90% 4%,rgba(255,255,255,.6),rgba(255,255,255,0) 70%),linear-gradient(170deg,#D7E1FE 0%,#E6E7EC 30%,#94D2BD 68%,#6FB8A0 100%)}
 .agora .card-head .meta{color:rgba(34,37,39,.62)}
 .agora .icon-btn{background:rgba(255,255,255,.55);box-shadow:none;color:var(--ink)}
 .agora .subject{font-size:40px;line-height:44px;font-weight:300;letter-spacing:-.02em;margin-top:8px}
@@ -198,6 +201,16 @@ h1.page .soft{color:var(--ink-faint)}
 .next .k{font-size:12px;line-height:16px;color:rgba(34,37,39,.62)}
 .next .v{font-weight:500}
 .next .time{margin-left:auto;color:rgba(34,37,39,.68);font-size:13px}
+.quote figure{margin:16px auto;max-width:820px;text-align:center}
+.quote blockquote{font-size:28px;line-height:36px;font-weight:300;letter-spacing:-.02em;text-wrap:balance}
+.quote figcaption{margin-top:12px;font-size:13px;color:var(--ink-3)}
+.activity{flex:1;margin-top:8px;display:grid;grid-template-columns:repeat(7,1fr);gap:8px;min-height:160px}
+.activity>div{display:flex;flex-direction:column;align-items:center;gap:8px;min-height:0}
+.activity b{flex:1;width:100%;max-width:28px;display:flex;align-items:flex-end}
+.activity i{display:block;width:100%;border-radius:8px;background:linear-gradient(180deg,var(--yellow),var(--orange))}
+.activity i.zero{height:4px;border-radius:var(--r-full);background:var(--track)}
+.activity span{font-size:12px;line-height:16px;color:var(--ink-3)}
+.activity .today span{color:var(--ink);font-weight:500}
 
 .money{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:0;margin-top:8px}
 .money>div{padding-right:24px}
