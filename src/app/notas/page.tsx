@@ -54,7 +54,6 @@ function Notas() {
     <>
       <PageHead
         title="Notas"
-        soft={`${notes.length} páginas`}
         right={
           <Btn variant="primary" onClick={() => pick(newNote())}>
             <Plus className="size-4" strokeWidth={1.5} /> Nova página

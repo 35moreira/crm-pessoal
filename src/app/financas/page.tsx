@@ -47,7 +47,6 @@ export default function FinancasPage() {
     <>
       <PageHead
         title="Finanças"
-        soft={`${monthName(month)} ${month.slice(0, 4)}`}
         right={
           <>
             <IconButton icon={ChevronLeft} label="Mês anterior" onClick={() => setMonth(shiftMonth(month, -1))} />

@@ -11,7 +11,6 @@ import { SubjectDialog } from "@/features/school/forms";
 import { Timetable } from "@/features/school/timetable";
 import { TaskDialog, type TaskDraft } from "@/features/tasks/task-form";
 import { TaskRow } from "@/features/tasks/task-row";
-import { currentAndNext } from "@/lib/school";
 import { compareTasks } from "@/lib/tasks";
 import { useNow } from "@/lib/use-now";
 import type { Subject } from "@/lib/types";
@@ -27,15 +26,12 @@ export default function EscolaPage() {
   const [weekStart, setWeekStart] = useState(() => startOfWeekKey(toDateKey(now)));
   const [importing, setImporting] = useState(false);
   const fmt = (k: string) => fromDateKey(k).toLocaleDateString("pt-PT", { day: "numeric", month: "short" }).replace(".", "");
-  const { current, next } = currentAndNext(slots, now);
-  const nameOf = (id?: string) => subjects.find((s) => s.id === id)?.name;
   const deadlines = tasks.filter((t) => t.area === "escola" && t.kind !== "tarefa" && !t.done).sort(compareTasks);
 
   return (
     <>
       <PageHead
         title="ISTEC"
-        soft={current ? `agora ${nameOf(current.subjectId) ?? ""}` : next ? `a seguir ${nameOf(next.slot.subjectId) ?? ""}` : undefined}
         right={
           <>
             <Btn onClick={() => setTaskPreset({ area: "escola", kind: "teste" })}>

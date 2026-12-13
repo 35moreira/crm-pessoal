@@ -13,7 +13,6 @@ import { useNow } from "@/lib/use-now";
 import type { AppData, CalEvent } from "@/lib/types";
 import { actions, useApp } from "@/store";
 
-const MONTHS = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 const DAYS = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"];
 const TONE: Record<CalItem["kind"], DotTone> = { aula: "blue", tarefa: "muted", fatura: "red", evento: "yellow" };
 const HREF: Record<CalItem["kind"], string> = { aula: "/escola", tarefa: "/tarefas", fatura: "/financas", evento: "" };
@@ -59,7 +58,6 @@ export default function CalendarioPage() {
     if (i.kind === "evento") setDlg({ event: data.events.find((e) => e.id === i.id) });
     else router.push(HREF[i.kind]);
   };
-  const title = view === "mes" ? `${MONTHS[a.getMonth()]} ${a.getFullYear()}` : `semana de ${Number(days[0].slice(8))} ${MONTHS[Number(days[0].slice(5, 7)) - 1].slice(0, 3)}`;
 
   const Item = ({ i }: { i: CalItem }) => (
     <button
@@ -84,7 +82,6 @@ export default function CalendarioPage() {
     <>
       <PageHead
         title="Calendário"
-        soft={title}
         right={
           <>
             <Seg

@@ -68,7 +68,6 @@ export default function OssisPage() {
     <>
       <PageHead
         title="OSSIS"
-        soft={`${links.length}`}
         right={
           <Btn variant="primary" onClick={() => setDlg({ group: "clientes" })}>
             <Plus className="size-4" strokeWidth={1.5} /> Novo atalho

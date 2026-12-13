@@ -86,7 +86,6 @@ export default function GoalsPage() {
     <>
       <PageHead
         title="Goals"
-        soft={label(period, key)}
         right={
           <>
             <Seg

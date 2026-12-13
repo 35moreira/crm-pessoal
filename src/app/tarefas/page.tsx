@@ -42,7 +42,6 @@ export default function TarefasPage() {
     <>
       <PageHead
         title="Tarefas"
-        soft={`${b.today.length + b.overdue.length} para hoje`}
         right={
           <>
             {b.overdue.length > 0 && <StatusPill tone="late">{b.overdue.length} {b.overdue.length === 1 ? "atrasada" : "atrasadas"}</StatusPill>}

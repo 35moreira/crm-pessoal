@@ -208,12 +208,11 @@ export function Seg<T extends string>({
   );
 }
 
-export function PageHead({ title, soft, right }: { title: string; soft?: string; right?: ReactNode }) {
+export function PageHead({ title, right }: { title: string; right?: ReactNode }) {
   return (
     <div className="head">
       <h1 className="page">
         {title}
-        {soft && <span className="soft"> {soft}</span>}
       </h1>
       {right && <div className="status-row">{right}</div>}
     </div>

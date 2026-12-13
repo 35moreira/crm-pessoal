@@ -21,14 +21,11 @@ export default function HabitosPage() {
   const doneSet = new Set(logs.filter((l) => !l.rest).map((l) => `${l.habitId}|${l.date}`));
   const restSet = new Set(logs.filter((l) => l.rest).map((l) => `${l.habitId}|${l.date}`));
   // em descanso hoje não conta para o "x de y"
-  const dueToday = habits.filter((h) => isDue(h, today) && !restSet.has(`${h.id}|${today}`));
-  const doneToday = dueToday.filter((h) => doneSet.has(`${h.id}|${today}`)).length;
 
   return (
     <>
       <PageHead
         title="Hábitos"
-        soft={dueToday.length ? `${doneToday} de ${dueToday.length} hoje` : undefined}
         right={
           <Btn variant="primary" onClick={() => setDlg({})}>
             <Plus className="size-4" strokeWidth={1.5} /> Novo hábito
