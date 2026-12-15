@@ -15,6 +15,9 @@ const GROUPS: { value: LinkGroup; label: string }[] = [
   { value: "clientes", label: "Sites dos clientes" },
 ];
 
+/** O CRM do negócio é o leads-dashboard; aqui ficam só atalhos. */
+const PAINEL = "https://leads-dashboard-cyan-nine.vercel.app";
+
 const host = (url: string) => {
   try {
     return new URL(url).host.replace(/^www\./, "");
@@ -75,6 +78,21 @@ export default function OssisPage() {
         }
       />
       <div className="mc-grid">
+        {/* Clientes, leads e mensalidades vivem no painel de leads, não aqui. */}
+        <Card span={12}>
+          <CardHeader title="Painel de leads e clientes" meta="OSSIS" />
+          <div className="list">
+            <div className="item link-row">
+              <a href={PAINEL} target="_blank" rel="noopener noreferrer" className="txt" style={{ flex: 1, minWidth: 0 }}>
+                <span className="t">Leads, clientes fechados e mensalidades</span>
+                <span className="s">{host(PAINEL)}</span>
+              </a>
+              <a className="icon-btn" href={PAINEL} target="_blank" rel="noopener noreferrer" aria-label="Abrir o painel de leads" title="Abrir o painel de leads">
+                <ArrowUpRight className="size-4" strokeWidth={1.5} />
+              </a>
+            </div>
+          </div>
+        </Card>
         {GROUPS.map((gr) => {
           const list = links.filter((l) => l.group === gr.value);
           return (
