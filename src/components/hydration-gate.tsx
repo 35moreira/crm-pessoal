@@ -2,7 +2,7 @@
 
 import { useEffect, type ReactNode } from "react";
 import { INVENTED } from "@/lib/sample-data";
-import { isOldSample, myEvents, mySchedule, shortFor } from "@/lib/my-schedule";
+import { isOldSample, myEvents, mySchedule, myTreinos, shortFor } from "@/lib/my-schedule";
 import { appStore, useApp } from "@/store";
 
 export function HydrationGate({ children }: { children: ReactNode }) {
@@ -68,6 +68,14 @@ export function HydrationGate({ children }: { children: ReactNode }) {
     const have = new Set(s.events.map((e) => `${e.title}|${e.date}|${e.time}`));
     for (const e of myEvents()) if (!have.has(`${e.title}|${e.date}|${e.time}`)) s.add("events", { title: e.title, date: e.date, time: e.time });
     localStorage.setItem("mc:conducao-dez26", "1");
+  }, [ready]);
+  // rotina de treino (corrida, push, pull, pernas…): junta-se uma vez; se apagares algum, não volta
+  useEffect(() => {
+    if (!ready || localStorage.getItem("mc:treino-rotina-v2")) return;
+    const s = appStore.getState();
+    const have = new Set(s.events.map((e) => `${e.title}|${e.date}|${e.time}`));
+    for (const e of myTreinos()) if (!have.has(`${e.title}|${e.date}|${e.time}`)) s.add("events", { title: e.title, date: e.date, time: e.time, endTime: e.endTime });
+    localStorage.setItem("mc:treino-rotina-v2", "1");
   }, [ready]);
   if (failed)
     return (

@@ -43,6 +43,22 @@ export function EventDialog({ open, onOpenChange, event, date, at }: { open: boo
             <input className="input" type="time" value={end} onChange={(e) => setEnd(e.target.value)} />
           </Field>
         </div>
+        {event && (
+          <button
+            type="button"
+            className="btn btn-ghost"
+            style={{ alignSelf: "flex-start" }}
+            onClick={() => {
+              if (!title.trim()) return toast.error("Escreve o título");
+              if (end && (!time || end <= time)) return toast.error("O fim tem de ser depois do início");
+              actions().add("events", { title: title.trim(), date: d, time: time || undefined, endTime: (time && end) || undefined });
+              toast.success("Cópia criada; muda a data para a pôr noutro dia");
+              close();
+            }}
+          >
+            Guardar como cópia
+          </button>
+        )}
         <FormActions onCancel={close} submitLabel={event ? "Guardar" : "Criar evento"} onDelete={event ? () => (actions().remove("events", event.id), close()) : undefined} />
       </form>
     </FormDialog>

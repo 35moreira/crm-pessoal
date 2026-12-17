@@ -15,7 +15,7 @@ const SNAP = 15; // arrastar encaixa de 15 em 15 minutos
 const movable = (i: CalItem) => i.kind === "evento" || i.kind === "tarefa"; // aulas vêm do horário semanal: não se arrastam
 
 // move: muda dia e hora; resize: puxa o fundo e muda só a hora de fim
-type Drag = { mode: "move" | "resize"; item: CalItem; x: number; y: number; grab: number; len: number; moved: boolean; day: number; min: number };
+type Drag = { mode: "move" | "resize"; item: CalItem; x: number; y: number; grab: number; len: number; moved: boolean; day: number; min: number; copy: boolean };
 
 type Placed = { item: CalItem; start: number; end: number; lane: number; lanes: number; depth: number };
 
@@ -59,6 +59,7 @@ export function WeekGrid({
   onOpen,
   onNew,
   onMove,
+  onCopy,
   onResize,
 }: {
   days: DateKey[];
@@ -68,6 +69,8 @@ export function WeekGrid({
   onOpen: (i: CalItem) => void;
   onNew: (d: DateKey, time?: string) => void;
   onMove?: (i: CalItem, date: DateKey, time: string) => void;
+  /** Alt (⌥) a arrastar: deixa o original e cria uma cópia no sítio onde largas. */
+  onCopy?: (i: CalItem, date: DateKey, time: string) => void;
   onResize?: (i: CalItem, endTime: string) => void;
 }) {
   const cols$ = useRef<(HTMLDivElement | null)[]>([]);
@@ -86,13 +89,13 @@ export function WeekGrid({
     if (!onMove || !movable(i) || e.pointerType === "touch" || e.button !== 0) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     const grab = (e.clientY - e.currentTarget.getBoundingClientRect().top) / PX;
-    setDrag({ mode: "move", item: i, x: e.clientX, y: e.clientY, grab, len: end - start, moved: false, day, min: start });
+    setDrag({ mode: "move", item: i, x: e.clientX, y: e.clientY, grab, len: end - start, moved: false, day, min: start, copy: false });
   };
   const startResize = (e: ReactPointerEvent<HTMLSpanElement>, i: CalItem, day: number, start: number, end: number) => {
     e.stopPropagation(); // não começa também a mover
     if (!onResize || e.pointerType === "touch" || e.button !== 0) return;
     e.currentTarget.setPointerCapture(e.pointerId);
-    setDrag({ mode: "resize", item: i, x: e.clientX, y: e.clientY, grab: 0, len: end - start, moved: false, day, min: start });
+    setDrag({ mode: "resize", item: i, x: e.clientX, y: e.clientY, grab: 0, len: end - start, moved: false, day, min: start, copy: false });
   };
   const moveDrag = (e: ReactPointerEvent) => {
     if (!drag) return;
@@ -120,7 +123,8 @@ export function WeekGrid({
     const top = cols$.current[day]!.getBoundingClientRect().top;
     const raw = START + (e.clientY - top) / PX - drag.grab;
     const min = Math.max(START, Math.min(END - SNAP, Math.round(raw / SNAP) * SNAP));
-    if (moved !== drag.moved || day !== drag.day || min !== drag.min) setDrag({ ...drag, moved, day, min });
+    const copy = e.altKey && !!onCopy && drag.item.kind === "evento";
+    if (moved !== drag.moved || day !== drag.day || min !== drag.min || copy !== drag.copy) setDrag({ ...drag, moved, day, min, copy });
   };
   const endDrag = () => {
     if (!drag) return;
@@ -133,12 +137,13 @@ export function WeekGrid({
         if (endTime !== drag.item.endTime) onResize!(drag.item, endTime);
       } else {
         const time = minutesToTime(drag.min);
-        if (days[drag.day] !== drag.item.date || time !== drag.item.time) onMove!(drag.item, days[drag.day], time);
+        if (drag.copy) onCopy!(drag.item, days[drag.day], time);
+        else if (days[drag.day] !== drag.item.date || time !== drag.item.time) onMove!(drag.item, days[drag.day], time);
       }
     }
     setDrag(null);
   };
-  const isDragged = (i: CalItem) => !!drag?.moved && drag.item.kind === i.kind && drag.item.id === i.id;
+  const isDragged = (i: CalItem) => !!drag?.moved && !drag.copy && drag.item.kind === i.kind && drag.item.id === i.id;
 
   return (
     <div className="wide">
@@ -326,7 +331,7 @@ export function WeekGrid({
               >
                 <span style={{ fontWeight: 500, fontSize: 13, lineHeight: "16px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{drag.item.title}</span>
                 <span style={{ fontSize: 12, lineHeight: "16px", whiteSpace: "nowrap", color: "var(--ink-2)", fontVariantNumeric: "tabular-nums" }}>
-                  {drag.mode === "resize" ? `${minutesToTime(drag.min)} – ${minutesToTime(drag.min + drag.len)}` : `${DAYS[di]} ${minutesToTime(drag.min)}`}
+                  {drag.mode === "resize" ? `${minutesToTime(drag.min)} – ${minutesToTime(drag.min + drag.len)}` : `${drag.copy ? "Cópia · " : ""}${DAYS[di]} ${minutesToTime(drag.min)}`}
                 </span>
               </div>
             )}

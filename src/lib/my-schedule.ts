@@ -1,4 +1,4 @@
-import { fromDateKey, weekdayOf } from "./dates";
+import { addDays, fromDateKey, weekdayOf } from "./dates";
 import { newId } from "./ids";
 import type { CalEvent, ClassSlot, Subject, Task } from "./types";
 
@@ -136,6 +136,27 @@ const CONDUCAO = ["2026-12-09 18:00", "2026-12-11 17:00", "2026-12-14 20:00", "2
 export function myEvents(): CalEvent[] {
   const createdAt = new Date().toISOString();
   return CONDUCAO.map((s) => ({ id: newId(), createdAt, title: "Aula de condução", date: s.slice(0, 10), time: s.slice(11) }));
+}
+
+// rotina de treino semanal (0 = segunda … 6 = domingo); 4.ª e domingo são descanso.
+// Horas escolhidas à volta do horário: aulas das 9h às 13h e das 14h às 18h (seg–qui) e sábado de manhã,
+// por isso corrida antes das 9h, treino de seg–ter–qui depois das 18h e sexta/sábado à tarde.
+const TREINO_SEMANA: Record<number, [title: string, start: string, end: string][]> = {
+  0: [["Corrida", "07:30", "08:30"], ["Push", "18:30", "20:00"]],
+  1: [["Pernas", "18:30", "20:00"]],
+  3: [["Corrida", "07:30", "08:30"], ["Pull", "18:30", "20:00"]],
+  4: [["Ombro, bíceps e tríceps", "17:00", "18:30"]],
+  5: [["Pernas", "15:00", "16:30"]],
+};
+
+/** Treinos semanais como eventos com hora, de `from` a `to` (inclusive). */
+export function myTreinos(from = "2026-12-21", to = "2027-03-31"): CalEvent[] {
+  const createdAt = new Date().toISOString();
+  const out: CalEvent[] = [];
+  for (let d = from; d <= to; d = addDays(d, 1)) {
+    for (const [title, time, endTime] of TREINO_SEMANA[weekdayOf(fromDateKey(d))] ?? []) out.push({ id: newId(), createdAt, title, date: d, time, endTime });
+  }
+  return out;
 }
 
 /** Sigla de uma UC pelo nome (para dados importados antes de haver siglas). */

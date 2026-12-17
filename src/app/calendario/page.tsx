@@ -14,6 +14,10 @@ import type { AppData, CalEvent } from "@/lib/types";
 import { actions, useApp } from "@/store";
 
 const DAYS = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"];
+
+// o fim acompanha o início, a duração mantém-se
+const shiftedEnd = (i: CalItem, time: string) =>
+  i.endTime && i.time ? minutesToTime(Math.min(timeToMinutes(time) + timeToMinutes(i.endTime) - timeToMinutes(i.time), 23 * 60 + 59)) : undefined;
 const TONE: Record<CalItem["kind"], DotTone> = { aula: "blue", tarefa: "muted", fatura: "red", evento: "yellow" };
 const HREF: Record<CalItem["kind"], string> = { aula: "/escola", tarefa: "/tarefas", fatura: "/financas", evento: "" };
 
@@ -124,13 +128,10 @@ export default function CalendarioPage() {
               onOpen={open}
               onNew={(date, at) => setDlg({ date, at })}
               onMove={(i, date, time) => {
-                if (i.kind === "evento") {
-                  // o fim acompanha o início, a duração mantém-se
-                  const endTime = i.endTime && i.time ? minutesToTime(Math.min(timeToMinutes(time) + timeToMinutes(i.endTime) - timeToMinutes(i.time), 23 * 60 + 59)) : undefined;
-                  actions().update("events", i.id, { date, time, endTime });
-                }
+                if (i.kind === "evento") actions().update("events", i.id, { date, time, endTime: shiftedEnd(i, time) });
                 else if (i.kind === "tarefa") actions().update("tasks", i.id, { due: date, dueTime: time });
               }}
+              onCopy={(i, date, time) => actions().add("events", { title: i.title, date, time, endTime: shiftedEnd(i, time) })}
               onResize={(i, endTime) => i.kind === "evento" && actions().update("events", i.id, { endTime })}
             />
           ) : (
